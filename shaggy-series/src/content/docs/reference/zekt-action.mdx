@@ -19,10 +19,11 @@ No input is strictly required, but some are needed depending on what you do.
 | --- | --- | --- |
 | `event-type` | — | The event type consumers listen for. Required to send a normal event. Not used with `orchestrate: true`, or when a service run started by an orchestration step reports its outputs. |
 | `payload` | `{}` | Must be JSON. The event's payload, or, with `orchestrate: true`, the [orchestration plan](/zekt-docs/orchestration/overview/#the-plan). |
-| `shield` | `false` | Encrypt the payload with [Zekt Shield](/zekt-docs/add-ons/shield/). |
+| `shield` | `false` | Encrypt the payload with [Zekt Shield](/zekt-docs/add-ons/shield/). Not for orchestration step outputs: see [Step outputs and Shield](#step-outputs-and-shield). |
 | `orchestrate` | `false` | Submit an orchestration plan instead of sending an event. |
 | `execution_mode` | `sequential` | Orchestration only. The plan's own `execution_mode` takes precedence. |
-| `wait` | `false` | Orchestration only. Wait for the orchestration to finish, checking every 30 seconds. |
+| `wait` | `false` | Orchestration only. Wait for the orchestration to finish, checking every 30 seconds. Needs zekt-action 3.3.3 or later: see [Minimum version for `wait: true`](#minimum-version-for-wait-true). |
+| `wait-timeout-minutes` | `300` | Orchestration with `wait: true` only, and ignored without it. Stop waiting after this many whole minutes (1 or more) and fail the step. Empty means the default. The orchestration itself is not cancelled. New in [3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3). |
 | `zekt-api-url`, `orchestration-api-url` | Built in (leave unset) | Leave these unset. |
 
 ## Outputs
@@ -31,17 +32,32 @@ No input is strictly required, but some are needed depending on what you do.
 | --- | --- | --- |
 | `status` | When sending an event (not with `orchestrate: true`) | `success` when the call succeeded. |
 | `execution_id` | `orchestrate: true` | The orchestration's ID. |
-| `execution_status` | `orchestrate: true` and `wait: true` | `completed`, `failed` or `timed_out`. |
+| `execution_status` | `orchestrate: true` and `wait: true` | `completed`, `failed`, `timed_out` or `cancelled`. Not set when the wait stopped early (see [Failures](#failures)). |
 | `step_<step_id>_outputs_<field>` | `orchestrate: true` and `wait: true` | One output per step output field. An [excluded](/zekt-docs/orchestration/overview/#step-conditions) step sets none. |
 | `step_<step_id>_status` | `orchestrate: true` and `wait: true` | Each step's final state, such as `completed`, `excluded` or `failed`. Set for every step. |
 | `excluded_steps` | `orchestrate: true` and `wait: true` | The number of excluded steps, `0` when none. |
+| `consumers-notified` | When sending an event | **Deprecated** since [zekt-action 3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3), and removed in its next major version. Don't rely on it. |
 
 Output values are strings. An object value comes through unusable, so have services return
 scalar outputs.
 
 `step_<step_id>_status` and `excluded_steps` are new in
-[zekt-action 3.3.0](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.0). `@v3` resolves
-to the latest v3 release.
+[zekt-action 3.3.0](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.0).
+
+## Minimum version for `wait: true`
+
+Orchestration with `wait: true` needs
+**[zekt-action 3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3) or later**.
+There is no 3.3.2 release. `@v3` resolves to the latest v3 release. Older pins have no limit on the
+wait of their own:
+
+| Pin | What `wait: true` can do |
+| --- | --- |
+| `@v3.0.0` to `@v3.3.0` | Keep checking a **cancelled** orchestration, or a state it doesn't know, every 30 seconds until GitHub's 6-hour job limit, on your Actions minutes and on metered status calls. |
+| `@v3.3.1` | Stops on `cancelled`, but keeps checking a state it doesn't know until the 6-hour limit. Has no `wait-timeout-minutes`. |
+| `@v2` or any `v2.x` | Nothing: v2 has no `orchestrate` or `wait` inputs and never submits an orchestration. |
+
+Move such pins to `@v3`, or to `@v3.3.3` or later if you pin exact versions.
 
 ## Log and job summary
 
@@ -52,16 +68,50 @@ With `orchestrate: true` and `wait: true`:
 - The job summary has a condition column when the plan uses
   [conditions](/zekt-docs/orchestration/overview/#step-conditions), and a status column after
   waiting.
+- The log shows how long the step waits, for example *Polling orchestration status for &lt;id&gt;
+  (every 30s, for up to 300 minutes)*. The last check can come sooner than 30 seconds, so the wait
+  ends on time.
+- When the wait stops early (see [Failures](#failures)), the job summary has a **Stopped Waiting**
+  row.
 
 ## Failures
 
 - Any refusal from Zekt fails the step with the server's error message.
-- With `wait: true`, an orchestration that fails or times out fails the step, and so the job, unless
-  the step sets `continue-on-error`.
+- With `wait: true`, an orchestration that fails, times out or is cancelled fails the step. Only
+  `completed` passes; the action has no input to change that. To let the job carry on anyway, set
+  GitHub's `continue-on-error` on the step.
+- With `wait: true`, the step also fails, and stops waiting, when:
+  - Zekt reports an orchestration state the action doesn't know: *Orchestration &lt;id&gt; reported
+    status '&lt;status&gt;', which this version of zekt-action does not know…* Update to the latest v3
+    release.
+  - `wait-timeout-minutes` passes (300 by default): *Stopped waiting for orchestration &lt;id&gt; after
+    &lt;N&gt; minutes (wait-timeout-minutes); its last status was '&lt;status&gt;'…* The default
+    stays below the 6-hour job limit of GitHub-hosted runners, so the step fails with a message and
+    a job summary instead of GitHub stopping the job. A plan that needs longer can raise it; past
+    360 minutes that only helps on a self-hosted runner whose job `timeout-minutes` is raised too.
+
+  In both cases the job summary is still written, `execution_status` isn't set, and the
+  orchestration itself carries on in Zekt: only the wait ends.
+- An invalid `wait-timeout-minutes` (not a whole number of minutes, 1 or more, so `30m`, `1.5` and
+  `0` are refused) fails the step before anything is submitted.
 - With `shield: true`, the step fails if no subscriber has uploaded a public key. Nothing is sent
   unencrypted.
 - Advisory warnings about an orchestration plan appear as `::warning::` annotations in the workflow
   log.
+
+## Step outputs and Shield
+
+Report orchestration step outputs in plaintext: leave `shield` unset. Shield doesn't cover step
+outputs. With `shield: true`, the action encrypts them for the Shield subscribers of the repository
+it runs in, not for the repository that requested the step, so the requester gets an envelope it
+can't decrypt, and the outputs are unusable in later steps.
+
+- **zekt-action 3.3.3 and later** warn when a run sets `shield: true` without `event-type`: *shield:
+  true with no event-type: this run reports orchestration step outputs…* It's a `::warning::`
+  annotation only. The run still reports the outputs and still succeeds.
+- **3.3.1 and older** encrypt step outputs silently.
+
+Encrypted events (with an `event-type`) and plaintext step outputs aren't affected.
 
 ## Modes at a glance
 
@@ -70,4 +120,4 @@ With `orchestrate: true` and `wait: true`:
 | Send an event with a payload | `event-type` + `payload` |
 | Send an encrypted payload | `event-type` + `payload` + `shield: true` |
 | Run several services in order | `orchestrate: true` + `payload` (the plan), optionally `wait: true` |
-| Report outputs from a service run started by an orchestration step | `payload` only (no `event-type`), in the service's workflow |
+| Report outputs from a service run started by an orchestration step | `payload` only (no `event-type`, no `shield`), in the service's workflow |

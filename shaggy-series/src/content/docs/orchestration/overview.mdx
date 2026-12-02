@@ -87,6 +87,12 @@ jobs:
         run: echo "orchestration $STATUS, resource group $RG"
 ```
 
+`wait: true` needs zekt-action 3.3.3 or later; `@v3` resolves to the latest v3 release. Older pins
+can keep a job waiting until GitHub's 6-hour limit: see
+[Minimum version for `wait: true`](/zekt-docs/reference/zekt-action/#minimum-version-for-wait-true).
+The step waits at most `wait-timeout-minutes` (300 by default), then fails without cancelling the
+orchestration.
+
 ## The plan
 
 | Field | Required | Description |
@@ -243,6 +249,9 @@ fields it always had.
   out or was cancelled. **Excluded** means a [condition](#step-conditions) left it out.
 - If a subscription is revoked mid-way, the next step that needs it fails: *The subscription to
   service '…' is no longer active, so this step was not dispatched. Subscribe again to run it.*
+- `timeout_minutes` doesn't bound the action step that waits with `wait: true`; `wait-timeout-minutes`
+  does. When it passes, the step fails and the orchestration carries on. See
+  [Failures](/zekt-docs/reference/zekt-action/#failures).
 
 | Step states | Orchestration states |
 | --- | --- |
