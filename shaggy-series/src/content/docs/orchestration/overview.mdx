@@ -168,7 +168,9 @@ it into a JSON `true` or `false`:
 <Aside type="caution">
 	Don't quote the expression. `"condition": "${{ … }}"` arrives as the text `"false"`, and the whole
 	orchestration is refused. An expression that renders to nothing (`"condition": ,`) makes the
-	payload invalid JSON; zekt-action 3.3.0 says so in its error.
+	payload invalid JSON;
+	[zekt-action 3.3.0](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.0) says so in
+	its error.
 </Aside>
 
 Every step is checked when you submit, excluded or not: an excluded step naming a service you can't

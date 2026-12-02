@@ -6,6 +6,11 @@ description: Reference for zekt-dev-org/zekt-action@v3.
 `zekt-dev-org/zekt-action@v3`. The job must have `permissions: id-token: write`: the action signs in
 to Zekt with GitHub OIDC and takes no secret or token.
 
+The action's source code, README,
+[changelog](https://github.com/zekt-dev-org/zekt-action/blob/main/CHANGELOG.md) and
+[releases](https://github.com/zekt-dev-org/zekt-action/releases) are public in
+[zekt-dev-org/zekt-action](https://github.com/zekt-dev-org/zekt-action) on GitHub.
+
 ## Inputs
 
 No input is strictly required, but some are needed depending on what you do.
@@ -34,8 +39,9 @@ No input is strictly required, but some are needed depending on what you do.
 Output values are strings. An object value comes through unusable, so have services return
 scalar outputs.
 
-`step_<step_id>_status` and `excluded_steps` are new in zekt-action 3.3.0. `@v3` and `@v3.3.0` both
-point at it.
+`step_<step_id>_status` and `excluded_steps` are new in
+[zekt-action 3.3.0](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.0). `@v3` resolves
+to the latest v3 release.
 
 ## Log and job summary
 
