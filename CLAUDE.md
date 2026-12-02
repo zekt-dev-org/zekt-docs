@@ -55,8 +55,17 @@ file, with the same "is it live" test. These sources apply to the Zekt Gate page
 still come only from zektMainWeb. Nothing is read from the zekt-gate repository directly: it all
 arrives in a brief.
 
-Where a fact is missing, ask the zektMainWeb side (or the zekt-gate side, for Gate); don't infer it. Anything not yet backed by a
-release entry or a brief is "awaiting brief" and must not ship as fact. Say so in the PR description.
+**Zekt Action facts** (owner decision, 2026-12-02) also come from fact briefs sent by a zekt-action
+session, checked against zekt-action's code and tags. They cover the action itself: its inputs,
+outputs, versions, logs and job summary, and how it fails. What Zekt does with a request the action
+sends is Core behaviour and still comes only from zektMainWeb. A fact about a zekt-action version is
+live only once that version is tagged and published; a claim about a moving tag (such as `@v3`) is
+live only once that tag points at the version. Nothing is read from the zekt-action repository
+directly: it all arrives in a brief.
+
+Where a fact is missing, ask the zektMainWeb side (or the zekt-gate side, for Gate, or the
+zekt-action side, for the action); don't infer it. Anything not yet backed by a release entry or a
+brief is "awaiting brief" and must not ship as fact. Say so in the PR description.
 
 ### What may be read from zektMainWeb
 
