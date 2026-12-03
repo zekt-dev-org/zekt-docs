@@ -191,7 +191,9 @@ In your workflow:
 - **Check the input before you act.** Fail early, with a message that says which field is missing or
   wrong, rather than halfway through the work.
 - **Set `timeout-minutes` on your jobs.** Without it, GitHub lets a hanging job run for up to six
-  hours before cancelling it, and anything waiting for your run waits too.
+  hours before cancelling it, and anything waiting for your run waits too. An orchestration's
+  `timeout_minutes` doesn't help here: it only limits how long Zekt waits for a step's run to
+  **start**. Once the run has started, the step waits for GitHub's result.
 - **Consumers: check the sender's result.** You're triggered whatever the provider's run concluded.
   Read `client_payload.workflow_run.conclusion` if you should only act on success.
 - **Consumer services: report outputs last.** A run that reports outputs and then fails still fails
