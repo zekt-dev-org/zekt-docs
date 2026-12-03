@@ -53,8 +53,9 @@ There is no 3.3.2 release. `@v3` resolves to the latest v3 release.
 **If you run orchestrations with `wait: true` on `@v3.3.4` or earlier, upgrade.** Those versions
 sign in to Zekt once before submitting and reuse that sign-in for every status check. It lasts about
 five minutes, so an orchestration that takes longer fails the step with `401 … Token expired`. The
-orchestration itself usually finishes in Zekt even though the step failed, so check in Zekt whether
-it completed before you re-run the workflow: re-running can submit the same work twice.
+orchestration itself carries on in Zekt even though the step failed. Re-running the workflow submits
+a new orchestration, so first check in **Management → Orchestrations** whether the first one
+completed.
 
 Older pins have other limits as well:
 
