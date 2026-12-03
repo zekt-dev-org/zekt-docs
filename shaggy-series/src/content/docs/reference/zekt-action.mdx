@@ -22,7 +22,7 @@ No input is strictly required, but some are needed depending on what you do.
 | `shield` | `false` | Encrypt the payload with [Zekt Shield](/zekt-docs/add-ons/shield/). Not for orchestration step outputs: see [Step outputs and Shield](#step-outputs-and-shield). |
 | `orchestrate` | `false` | Submit an orchestration plan instead of sending an event. |
 | `execution_mode` | `sequential` | Orchestration only. The plan's own `execution_mode` takes precedence. |
-| `wait` | `false` | Orchestration only. Wait for the orchestration to finish, checking every 30 seconds. Needs zekt-action 3.3.3 or later: see [Minimum version for `wait: true`](#minimum-version-for-wait-true). |
+| `wait` | `false` | Orchestration only. Wait for the orchestration to finish, checking every 30 seconds. Needs zekt-action 3.3.5 or later: see [Minimum version for `wait: true`](#minimum-version-for-wait-true). |
 | `wait-timeout-minutes` | `300` | Orchestration with `wait: true` only, and ignored without it. Stop waiting after this many whole minutes (1 or more) and fail the step. Empty means the default. The orchestration itself is not cancelled. New in [3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3). |
 | `zekt-api-url`, `orchestration-api-url` | Built in (leave unset) | Leave these unset. |
 
@@ -47,17 +47,25 @@ scalar outputs.
 ## Minimum version for `wait: true`
 
 Orchestration with `wait: true` needs
-**[zekt-action 3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3) or later**.
-There is no 3.3.2 release. `@v3` resolves to the latest v3 release. Older pins have no limit on the
-wait of their own:
+**[zekt-action 3.3.5](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.5) or later**.
+There is no 3.3.2 release. `@v3` resolves to the latest v3 release.
+
+**If you run orchestrations with `wait: true` on `@v3.3.4` or earlier, upgrade.** Those versions
+sign in to Zekt once before submitting and reuse that sign-in for every status check. It lasts about
+five minutes, so an orchestration that takes longer fails the step with `401 … Token expired`. The
+orchestration itself usually finishes in Zekt even though the step failed, so check in Zekt whether
+it completed before you re-run the workflow: re-running can submit the same work twice.
+
+Older pins have other limits as well:
 
 | Pin | What `wait: true` can do |
 | --- | --- |
-| `@v3.0.0` to `@v3.3.0` | Keep checking a **cancelled** orchestration, or a state it doesn't know, every 30 seconds until GitHub's 6-hour job limit, on your Actions minutes and on metered status calls. |
-| `@v3.3.1` | Stops on `cancelled`, but keeps checking a state it doesn't know until the 6-hour limit. Has no `wait-timeout-minutes`. |
+| `@v3.0.0` to `@v3.3.4` | Fail the step with `401 … Token expired` once the orchestration takes longer than about five minutes. The orchestration carries on in Zekt, but the step fails with no job summary and no `execution_status`. |
+| `@v3.0.0` to `@v3.3.0` | Also keep checking a **cancelled** orchestration, or a state they don't know, every 30 seconds until GitHub's 6-hour job limit, on your Actions minutes and on metered status calls. |
+| `@v3.3.1` | Stops on `cancelled`, but also keeps checking a state it doesn't know until the 6-hour limit. Has no `wait-timeout-minutes`. |
 | `@v2` or any `v2.x` | Nothing: v2 has no `orchestrate` or `wait` inputs and never submits an orchestration. |
 
-Move such pins to `@v3`, or to `@v3.3.3` or later if you pin exact versions.
+Move such pins to `@v3`, or to `@v3.3.5` or later if you pin exact versions.
 
 ## Log and job summary
 
