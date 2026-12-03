@@ -87,8 +87,9 @@ jobs:
         run: echo "orchestration $STATUS, resource group $RG"
 ```
 
-`wait: true` needs zekt-action 3.3.3 or later; `@v3` resolves to the latest v3 release. Older pins
-can keep a job waiting until GitHub's 6-hour limit: see
+`wait: true` needs zekt-action 3.3.5 or later; `@v3` resolves to the latest v3 release. On `@v3.3.4`
+and earlier the step fails once the orchestration takes longer than about five minutes, while the
+orchestration carries on in Zekt: see
 [Minimum version for `wait: true`](/zekt-docs/reference/zekt-action/#minimum-version-for-wait-true).
 The step waits at most `wait-timeout-minutes` (300 by default), then fails without cancelling the
 orchestration.
