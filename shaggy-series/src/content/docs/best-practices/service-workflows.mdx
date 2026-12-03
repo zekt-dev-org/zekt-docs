@@ -46,11 +46,20 @@ on:
   repository whose `types:` includes the event type. A workflow with `repository_dispatch` and no
   `types:` at all runs for every event the repository receives, every Zekt event included. A generic
   name can therefore start a workflow you didn't mean to start.
-- **Keep both sides in step.** If the names differ, no run starts, and nothing fails on the provider
+- **Keep both sides in step.** If the names differ, no run starts, and nothing errors on either
   side. Agree on the name, and change it on both sides together.
-- **Consumer services:** you receive the event type the subscriber's workflow sent, not the one the
-  service declares. Tell subscribers which type to send. See
+- **Send the event type your service declares.** Zekt doesn't enforce a provider service's declared
+  **Dispatch Event Type** on broadcasts: subscribers receive the type the Zekt Action sent. If the two
+  differ, subscribers filtering on the declared type don't run, and the provider console flags the
+  service with an *event type mismatch* warning.
+- **Orchestration steps use the declared type.** A service called as an orchestration step receives
+  the step under its declared event type, or `zekt-workflow-completed` if it declares none. Its
+  workflow must listen for that type. This applies to consumer services too.
+- **Consumer services fired by subscribers:** you receive the event type the subscriber's workflow
+  sent, not the one the service declares. Tell subscribers which type to send. See
   [Offer a consumer service](/zekt-docs/consumer/consumer-services/#when-an-event-fires).
+- **Have exactly one workflow listen for a service's event type** in the service's repository. Zekt
+  ties an orchestration step to one run, and two workflows on the same type do the work twice.
 - **Be careful with `zekt-workflow-completed`.** An event arrives under this name when the provider
   didn't use the Zekt Action, or when its payload expired before the run finished
   ([Payload rules](/zekt-docs/reference/event-payload/#payload-rules)). It's the same name for every
@@ -74,7 +83,11 @@ Your workflow will run more than once for the same event sooner or later:
   occasionally arrive twice;
 - consumers can **Retry** a [failed delivery](/zekt-docs/operate/deliveries/#failed-deliveries-consumers),
   and providers can **Replay** an event with [Zekt Analytics](/zekt-docs/add-ons/analytics/);
-- people re-run workflows from GitHub's **Actions** tab.
+- people re-run workflows from GitHub's **Actions** tab. A re-run of the sending workflow is a new
+  event: for a consumer service fired by subscribers, it carries a new `correlationId`;
+- an orchestration has no retry or resume. To recover from a failed step, you submit the
+  orchestration again, and that new orchestration runs **every** step again, including the steps
+  that completed last time. Re-running the workflow that submitted it does the same.
 
 A workflow that isn't idempotent gets the second run wrong, in one of two ways:
 
@@ -124,9 +137,17 @@ jobs:
           fi
 ```
 
-To recognise an event you've already handled, use `zekt.correlationId` together with
-`zekt.replayId`, never `dispatch_id`. See
-[Duplicates and ordering](/zekt-docs/consumer/receive-events/#duplicates-and-ordering).
+To recognise work you've already done:
+
+- **Events** (from a provider, or fired into a consumer service by a subscriber): use
+  `zekt.correlationId` together with `zekt.replayId`, never `dispatch_id`. See
+  [Duplicates and ordering](/zekt-docs/consumer/receive-events/#duplicates-and-ordering).
+- **Orchestration steps:** Zekt sends each step at most once. `_zekt.orchestration.executionId`
+  plus `stepId` identify one step of one orchestration. A resubmitted orchestration has a new
+  `executionId`, so its steps look new.
+
+Either way, a repeat with a new ID is still a repeat of the same work. An ID check only helps when
+the ID is the same, so make the work itself safe to repeat.
 
 ### Runs that overlap, and events out of order
 
@@ -146,7 +167,20 @@ runs can overlap.
 
 ## Fail clearly
 
-Zekt only sees how the run ended. Make sure that ending is true.
+Zekt records how GitHub says the run ended and passes that on. It doesn't re-send, retry or notify
+anyone because a receiving run failed: Zekt's automatic retries and the **Retry** action only cover
+sends that GitHub refused. So make sure the run's ending is true.
+
+In an orchestration, the run's conclusion decides the step:
+
+- Only `success` completes a step. Any other conclusion, including `cancelled`, `skipped` and
+  `neutral`, fails it, and a failed step ends the orchestration.
+- Outputs a run reported before failing aren't passed to later steps.
+- A step is final once GitHub reports its run's conclusion. Re-running that run from the
+  **Actions** tab changes nothing: Zekt ignores the re-run's result and outputs. To recover, submit
+  the orchestration again (see [above](#make-every-run-safe-to-repeat)).
+
+In your workflow:
 
 - **Stop on the first error.** Start Bash scripts with `set -euo pipefail`. In PowerShell, set
   `$ErrorActionPreference = 'Stop'`, and check `$LASTEXITCODE` after native commands, because their
@@ -156,9 +190,8 @@ Zekt only sees how the run ended. Make sure that ending is true.
   success is what Zekt passes on.
 - **Check the input before you act.** Fail early, with a message that says which field is missing or
   wrong, rather than halfway through the work.
-- **Set `timeout-minutes` on your jobs.** An orchestration's `timeout_minutes` only limits how long
-  Zekt waits for a step's run to **start**. Once it has started, the step waits for GitHub's result,
-  so a hanging job holds the orchestration up until the job's own timeout.
+- **Set `timeout-minutes` on your jobs.** Without it, GitHub lets a hanging job run for up to six
+  hours before cancelling it, and anything waiting for your run waits too.
 - **Consumers: check the sender's result.** You're triggered whatever the provider's run concluded.
   Read `client_payload.workflow_run.conclusion` if you should only act on success.
 - **Consumer services: report outputs last.** A run that reports outputs and then fails still fails
@@ -221,8 +254,8 @@ The payload comes from another workflow, often in another account.
 
 ## Checklist
 
-- [ ] The event type is specific, and identical on both sides.
-- [ ] No other workflow in the receiving repository picks up the same event type by accident.
+- [ ] The event type is specific, identical on both sides, and the one the service declares.
+- [ ] Exactly one workflow in the receiving repository listens for it.
 - [ ] Running the workflow twice with the same event gives the same result.
 - [ ] Runs that change the same thing don't overlap, and an old event can't overwrite newer state.
 - [ ] Errors end the run with a failure, and nothing swallows them.
