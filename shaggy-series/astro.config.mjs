@@ -86,6 +86,12 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Best practices',
+					items: [
+						{ label: 'Write reliable service workflows', slug: 'best-practices/service-workflows' },
+					],
+				},
+				{
 					label: 'Operate',
 					items: [
 						{ label: 'Delivery tracking', slug: 'operate/deliveries' },
