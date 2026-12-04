@@ -87,6 +87,15 @@ receives it. Zekt routes only ciphertext and has no private key.
 - Orchestration step inputs and outputs aren't Shield-encrypted, and Redaction Guard doesn't scan
   them.
 
+## The Zekt Action
+
+- The action's source is public at [zekt-dev-org/zekt-action](https://github.com/zekt-dev-org/zekt-action).
+- Its [security policy](https://github.com/zekt-dev-org/zekt-action/blob/main/SECURITY.md) says how
+  to report a vulnerability in the action.
+- Releases from 3.3.8 on carry a build-provenance attestation, so you can check that the code you
+  pin was built from that release. See
+  [Verify a release](/zekt-docs/reference/zekt-action/#verify-a-release).
+
 ## When you delete your account
 
 See [Delete your account](/zekt-docs/operate/account/#delete-your-account). Logs age out after 30 days,

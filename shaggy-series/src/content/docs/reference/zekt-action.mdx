@@ -122,6 +122,27 @@ can't decrypt, and the outputs are unusable in later steps.
 
 Encrypted events (with an `event-type`) and plaintext step outputs aren't affected.
 
+## Verify a release
+
+Releases from [3.3.8](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.8) on carry a
+build-provenance attestation for the two files a workflow runs: `dist/index.js` and `action.yml`.
+3.3.7 and older have none.
+
+To check a release, clone the repository, check out the release's tag (for example `v3.4.0`), and
+run:
+
+```sh
+gh attestation verify dist/index.js --repo zekt-dev-org/zekt-action
+gh attestation verify action.yml --repo zekt-dev-org/zekt-action
+```
+
+- You need GitHub CLI 2.49 or later.
+- Exit code `0` means the file is verified; anything else means it isn't. In a script or CI job, a
+  successful check prints nothing.
+
+To report a vulnerability in the action, follow its
+[security policy](https://github.com/zekt-dev-org/zekt-action/blob/main/SECURITY.md).
+
 ## Modes at a glance
 
 | You want to | Use |
