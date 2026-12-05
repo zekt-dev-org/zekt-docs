@@ -27,6 +27,7 @@ No input is strictly required, but some are needed depending on what you do.
 | `wait` | `false` | Orchestration only. Wait for the orchestration to finish, checking every 30 seconds. Needs zekt-action 3.3.5 or later: see [Minimum version for `wait: true`](#minimum-version-for-wait-true). |
 | `wait-timeout-minutes` | `300` | Orchestration with `wait: true` only, and ignored without it. Stop waiting after this many whole minutes (1 or more) and fail the step. Empty means the default. The orchestration itself is not cancelled. New in [3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3). |
 | `mask-step-outputs` | `false` | Orchestration with `wait: true` only. Mask every step output value in this job's logs. Short values such as `1` are then masked wherever they appear in the log, so turn it on only when the outputs are sensitive. New in [3.7.1](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.7.1). |
+| `show-logo` | `false` | Print the Zekt logo at the top of the step's log, above the [version line](#log-and-job-summary). Display only: nothing that is sent changes. Only the exact value `true` turns it on. New in [3.8.0](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.8.0). |
 | `zekt-api-url`, `orchestration-api-url` | Built in (leave unset) | Leave these unset. From 3.5.0, a value you set is checked first: see [the URL checks](#zekt-api-url-and-orchestration-api-url). |
 
 ## Outputs
@@ -102,6 +103,12 @@ Move such pins to `@v3`, or to `@v3.3.5` or later if you pin exact versions.
 </Aside>
 
 ## Log and job summary
+
+From [3.8.0](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.8.0), the first line of the
+step's log names the version of the action that ran, followed in brackets by what the workflow wrote
+in `uses:`, for example *zekt-action 3.8.0 (…)*. With `uses: ./`, the brackets read
+*(local checkout)*. The line comes before any input is read, so it's there even when the step fails
+on an invalid input. With `@v3`, which moves with every release, it's how to tell which release ran.
 
 With `orchestrate: true` and `wait: true`:
 
