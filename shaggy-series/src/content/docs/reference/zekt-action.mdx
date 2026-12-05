@@ -24,7 +24,7 @@ No input is strictly required, but some are needed depending on what you do.
 | `execution_mode` | `sequential` | Orchestration only. The plan's own `execution_mode` takes precedence. |
 | `wait` | `false` | Orchestration only. Wait for the orchestration to finish, checking every 30 seconds. Needs zekt-action 3.3.5 or later: see [Minimum version for `wait: true`](#minimum-version-for-wait-true). |
 | `wait-timeout-minutes` | `300` | Orchestration with `wait: true` only, and ignored without it. Stop waiting after this many whole minutes (1 or more) and fail the step. Empty means the default. The orchestration itself is not cancelled. New in [3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3). |
-| `zekt-api-url`, `orchestration-api-url` | Built in (leave unset) | Leave these unset. |
+| `zekt-api-url`, `orchestration-api-url` | Built in (leave unset) | Leave these unset. From 3.5.0, a value you set is checked first: see [the URL checks](#zekt-api-url-and-orchestration-api-url). |
 
 ## Outputs
 
@@ -108,6 +108,24 @@ With `orchestrate: true` and `wait: true`:
   unencrypted.
 - Advisory warnings about an orchestration plan appear as `::warning::` annotations in the workflow
   log.
+
+### `zekt-api-url` and `orchestration-api-url`
+
+The run's sign-in token is sent to these addresses, so from
+[3.5.0](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.5.0) the action checks a value
+you set before it calls anything. A trailing `/` is dropped. Otherwise, the step fails with one of
+these, where `<input>` is the input's name and `<raw>` the value you gave:
+
+| The value | Message |
+| --- | --- |
+| Isn't a URL | *"&lt;input&gt;" is not a URL (got "&lt;raw&gt;")* |
+| Uses `http://`, except for `localhost`, `127.0.0.1` and `[::1]` | *"&lt;input&gt;" must be an https:// URL (got "&lt;raw&gt;"). The run's OIDC token is sent to it, and plain http exposes that token in transit. http:// is accepted only for localhost, 127.0.0.1 and [::1].* |
+| Contains credentials | *"&lt;input&gt;" must not contain credentials (user:password@host)* |
+| Contains a query string or a fragment | *"&lt;input&gt;" must not contain a query string or a fragment (got "&lt;raw&gt;")* |
+
+A value that passes but points at a host that isn't Zekt's still runs, with a warning:
+*"&lt;input&gt;" points at &lt;host&gt;, which is not a Zekt host. This run's OIDC token, valid for
+Zekt for about five minutes, is sent there. Remove the input to use Zekt's default.*
 
 ## Step outputs and Shield
 
