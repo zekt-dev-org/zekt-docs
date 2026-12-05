@@ -22,6 +22,7 @@ Keep payloads small: a few KB of metadata rather than build artefacts.
 | Schema versions per service lineage | 20 (a deprecated version stops counting after its sunset date) |
 | Consumer event filtering | 30 rule sets per consumer, 10 conditions per rule set |
 | Orchestration steps | 20 |
+| Characters in an orchestration `step_id` | `/`, `\`, `?` and `#` aren't allowed. A plan with one is refused with HTTP 400, naming the step. |
 | Orchestration nesting depth | 5 |
 | Orchestrations running at once, per account | 5 by default. Contact support to raise it. |
 | Replays per delivery | 10 |

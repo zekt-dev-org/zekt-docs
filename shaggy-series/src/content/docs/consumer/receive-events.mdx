@@ -84,6 +84,8 @@ Delivery is **at-least-once**, and there's **no ordering guarantee** between eve
 - To deduplicate, use `zekt.correlationId` together with `zekt.replayId`. The correlation ID is the
   same for every consumer of an event and on a re-send. `replayId` is present only on replays.
 - Don't deduplicate on `dispatch_id`: it changes on every send.
+- When a provider re-runs its workflow in GitHub, the re-run is a **new event** with its own
+  `correlationId`, not a duplicate. Deduplicating on `correlationId` won't drop it.
 
 ## Track Completion
 

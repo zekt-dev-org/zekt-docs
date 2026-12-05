@@ -107,7 +107,7 @@ Each step:
 
 | Field | Required | Description |
 | --- | --- | --- |
-| `step_id` | Yes | Unique. Letters, digits, `_` and `-`, up to 64 characters. |
+| `step_id` | Yes | Unique. Letters, digits, `_` and `-`, up to 64 characters. A `step_id` containing `/`, `\`, `?` or `#` is refused with HTTP 400, naming the step, and nothing starts. |
 | `service_slug` | Yes | The service's orchestration identifier: lowercase kebab-case, 2–64 characters. |
 | `service_owner_name` | * | The service's GitHub owner. *Either this or `default_service_owner` must be set. |
 | `input` | Yes | A JSON object passed to the service. |
@@ -198,8 +198,9 @@ Conditions can't do these:
 ## The result event
 
 When an orchestration ends, in any final state, Zekt sends a `zekt-orchestration-result`
-`repository_dispatch` to the requesting repository. It's retried for up to 24 hours. It only runs
-something if a workflow listens for it:
+`repository_dispatch` to the requesting repository: one event per orchestration. It's retried for up
+to 24 hours. It only runs something if a workflow listens for it, and that workflow should handle
+every final `status`: `completed`, `failed`, `timed_out` and `cancelled`.
 
 ```yaml
 name: Orchestration finished
@@ -238,6 +239,18 @@ fields it always had.
 `completed_steps` counts only the steps that ran, so it can be lower than `total_steps` on a
 `completed` orchestration. The result event has no count of excluded steps: count the steps whose
 `status` is `excluded`.
+
+A **cancelled** orchestration sends the event too, with `status` `cancelled`, `completed_at` set, and
+`failed_at_step` and `error_message` both `null`. Its steps appear as they stood when it was
+cancelled:
+
+- Completed steps stay `completed`, with their `outputs`.
+- Steps that hadn't finished are `skipped`, with no `outputs`.
+- Excluded steps stay `excluded`.
+
+A cancelled [nested orchestration](#nested-orchestrations)'s event goes to the repository that
+submitted it. If its owner cancels a child, the child sends its own `cancelled` event, and the parent
+step fails as described in [How the parent step finishes](#how-the-parent-step-finishes).
 
 ## Timeouts and failures
 
@@ -407,7 +420,9 @@ Any refusal when you submit refuses the whole orchestration:
 - 5 orchestrations running at once per account by default. Contact support to raise it.
 - Nesting depth 5: the top-level orchestration plus up to 5 [nested](#nested-orchestrations) levels.
   A repository can't submit an orchestration if it already submitted one higher up the same chain.
-- [Shield](/zekt-docs/add-ons/shield/) doesn't encrypt orchestration inputs and outputs.
+- [Shield](/zekt-docs/add-ons/shield/) doesn't encrypt orchestration inputs and outputs. A service
+  marked Require Shield has its plaintext step outputs refused. See
+  [what Shield covers](/zekt-docs/add-ons/shield/#what-shield-covers).
 
 ## Cost
 

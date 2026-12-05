@@ -61,12 +61,23 @@ jobs:
 
 Rules to know:
 
-- Only the **first** Zekt Action call in a run is used. Later calls are accepted but ignored.
+- **A workflow run delivers one event.** Only the **first** Zekt Action call in a run is used. Later
+  calls in the same run succeed and return the first call's `event-id`, but their event type and
+  payload are dropped, and nothing more is delivered.
 - Zekt holds the payload for **24 hours**. If the run finishes later than that, the event goes out
   without the payload **and** without your event type: it arrives as `zekt-workflow-completed`, so a
   consumer listening only for your event type won't run.
 - If the run submits an orchestration, it doesn't also broadcast to subscribers. A run either
   broadcasts or orchestrates.
+- **Re-running** the workflow in GitHub sends a new event, with its own correlation ID. Subscribers
+  receive it again, and it counts as a new event, like any other. See
+  [zekt.dev/zekt-pricing](https://www.zekt.dev/zekt-pricing.html).
+
+<Aside type="caution" title="One event per run, not per call">
+	Two common surprises: a job that sends `build-complete` and then `deployment` in the same run
+	delivers only `build-complete`; and in a matrix job where every leg calls the action, only one
+	leg's event goes out: the first to reach Zekt. To send several events, send them from separate workflow runs.
+</Aside>
 
 ## Payload size and format
 

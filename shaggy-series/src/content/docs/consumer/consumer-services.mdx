@@ -209,6 +209,9 @@ jobs:
 - Return scalar values (strings, numbers, booleans): the Zekt Action exposes outputs as strings.
 - The step's result follows the GitHub run's conclusion. A run that reports outputs and then fails
   still fails the step.
+- Report outputs in plaintext, without `shield: true`. Shield doesn't cover step outputs, and a
+  service marked **Require Shield** has its plaintext outputs refused, which fails the step. See
+  [what Shield covers](/zekt-docs/add-ons/shield/#what-shield-covers).
 
 ### Orchestrate further
 

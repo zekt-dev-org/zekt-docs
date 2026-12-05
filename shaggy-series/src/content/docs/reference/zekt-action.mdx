@@ -31,12 +31,13 @@ No input is strictly required, but some are needed depending on what you do.
 | Output | When set | Description |
 | --- | --- | --- |
 | `status` | When sending an event (not with `orchestrate: true`) | `success` when the call succeeded. |
+| `event-id` | When sending an event | The event's ID: the same value consumers receive as `zekt.correlationId`. A run delivers [one event](/zekt-docs/provider/zekt-action/#how-sending-works), so every send in the same run returns the first send's `event-id`. |
+| `consumers-notified` | When sending an event | **Deprecated** since [zekt-action 3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3), and removed in its next major version. Always `0`: Zekt doesn't report how many consumers were notified. Don't rely on it. |
 | `execution_id` | `orchestrate: true` | The orchestration's ID. |
 | `execution_status` | `orchestrate: true` and `wait: true` | `completed`, `failed`, `timed_out` or `cancelled`. Not set when the wait stopped early (see [Failures](#failures)). |
 | `step_<step_id>_outputs_<field>` | `orchestrate: true` and `wait: true` | One output per step output field. An [excluded](/zekt-docs/orchestration/overview/#step-conditions) step sets none. |
 | `step_<step_id>_status` | `orchestrate: true` and `wait: true` | Each step's final state, such as `completed`, `excluded` or `failed`. Set for every step. |
 | `excluded_steps` | `orchestrate: true` and `wait: true` | The number of excluded steps, `0` when none. |
-| `consumers-notified` | When sending an event | **Deprecated** since [zekt-action 3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3), and removed in its next major version. Don't rely on it. |
 
 Output values are strings. An object value comes through unusable, so have services return
 scalar outputs.

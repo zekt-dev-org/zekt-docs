@@ -12,7 +12,7 @@ provider's `event-type`, or `zekt-workflow-completed` if the provider didn't use
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `correlationId` | string | The event's ID. The same for every consumer of the event, and on a re-send. A Time Travel replay gets a new one and carries `originalCorrelationId`. Treat it as opaque. |
+| `correlationId` | string | The event's ID. The same for every consumer of the event, and on a re-send. A Time Travel replay gets a new one and carries `originalCorrelationId`. A re-run of the provider's workflow is a new event with a new one. Treat it as opaque. |
 | `dispatchedAt` | string | When Zekt sent it (ISO 8601, UTC, with 7 fractional digits). |
 | `payload` | any JSON, or `null` | The provider's payload. [Redaction Guard](/zekt-docs/add-ons/shield/#redaction-guard) may redact values in it, or withhold it (then `null`). With [Shield](/zekt-docs/add-ons/shield/) it's the encrypted envelope. `null` if none was sent; `{}` if the action ran without a `payload` input. |
 | `dispatch_id` | string | Unique per send (`dsp_` followed by 32 hex characters). A re-send gets a new one. Use it for `run-name`, never for deduplication. |
@@ -66,8 +66,9 @@ Delivery is at-least-once. Deduplicate on `zekt.correlationId` plus `zekt.replay
 
 ## Payload rules
 
-- Only the **first** Zekt Action call in a provider run is used. Later calls in the same run are
-  accepted but ignored.
+- A provider run delivers **one** event: only the first Zekt Action call in the run is used. Later
+  calls in the same run are accepted, but their event type and payload are dropped. See
+  [How sending works](/zekt-docs/provider/zekt-action/#how-sending-works).
 - Zekt holds a payload for **24 hours**. If the provider's run finishes more than 24 hours after the
   action step, the event goes out as `zekt-workflow-completed`, without the payload, and its
   `correlationId` ends in `-webhook-only`. A consumer listening only for the custom event type won't
