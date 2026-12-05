@@ -30,7 +30,8 @@ repository has Analytics on, otherwise the consumer's.
 1. Filter by **Time Range** (24 hours, 7 days (the default) or 30 days), **Status** (All, Archived,
    Replayed), **Source (Provider)** and **Destination (Consumer)**. Up to 50 rows are shown.
 2. Each row shows the event type, source → destination, status, payload (*Event*, plus *Message* when
-   a Zekt Action payload was matched, and the size) and when it was archived.
+   a Zekt Action payload was matched, and the size) and when it was archived. See
+   [what the source shows](#what-the-source-shows).
 3. To look inside, choose the eye icon (**View Payload Details**). **Archived Payload Details** has
    tabs for the **Event Payload**, **Message Payload** and **Dispatch Payload**, each with a copy
    button.
@@ -43,6 +44,18 @@ repository has Analytics on, otherwise the consumer's.
 - Each archived event can be replayed **once**. A second attempt gives *Already replayed*.
 - The replay re-sends the archived dispatch payload with a new correlation ID, and carries
   `zekt.isReplay` and `zekt.replayId`. See the [event payload reference](/zekt-docs/reference/event-payload/).
+
+### What the source shows
+
+- **Events your account sent:** the source is your repository, and you see the full original event.
+- **Events another account sent:** the source is the provider's service name, as the Directory shows
+  it. If no service matches, no source is shown. The sending account's repository isn't shown, and
+  you see the payload as it was delivered to you, not the original event.
+
+The same applies when you open an event's details and before you replay it.
+
+The **Source (Provider)** filter lists only your own provider repositories, and matches only events
+your account sent. If you only receive events, filter by **Destination (Consumer)** instead.
 
 ## Webhook Replay (providers)
 

@@ -30,6 +30,11 @@ Doctrine. Shield is shown to accounts that pay their own bill, not to Disciple a
 
 2. Go to **Shield → Consumer Keys** and upload **only the public key** (`zekt-shield.pub.pem`). One
    key covers all of your account's subscriptions. If you paste a private key, it's rejected.
+
+   The key must be in SPKI format (`-----BEGIN PUBLIC KEY-----`), which the command above writes. A
+   PKCS#1 key (`-----BEGIN RSA PUBLIC KEY-----`) is refused with *Unsupported key format: this is a
+   PKCS#1 public key…*. Convert it with
+   `openssl rsa -RSAPublicKey_in -in key.pem -pubout`, where `key.pem` is the PKCS#1 public key.
 3. Store the **private key** (`zekt-shield.pem`) as a GitHub Actions secret in your consumer
    repository, for example `ZEKT_SHIELD_PRIVATE_KEY`. It never goes to Zekt.
 
@@ -146,7 +151,14 @@ A tampered ciphertext fails decryption.
 
 - It protects the **payload** only. Run metadata (workflow name, branch, conclusion, timestamps) is
   still visible to Zekt and to the consumer.
-- It doesn't cover orchestration step inputs and outputs.
+- It doesn't cover orchestration step inputs and outputs. Zekt does check the outputs a service
+  reports for an orchestration step, and refuses them, failing the step, in two cases:
+  - an encrypted output from a repository without Shield: *SHIELD_NOT_ENABLED: …*;
+  - a plaintext output from a service marked **Require Shield**: *SHIELD_ENFORCEMENT: …*.
+
+  So a [consumer service](/zekt-docs/consumer/consumer-services/) marked Require Shield can't be
+  usefully orchestrated today: its plaintext outputs are refused, and encrypted ones reach the
+  requester as an envelope it can't use.
 - Zekt can't read or show an encrypted payload. Archived and replayed Shield events stay encrypted.
 
 ## Redaction Guard
@@ -174,6 +186,7 @@ compile and run quickly, or it's refused (`INVALID_PATTERN`).
 - Redaction records keep a short preview of each match (its first 10 characters followed by `...`),
   plus the field path and repository, for 90 days.
 - Orchestration step inputs and outputs aren't scanned.
+- An encrypted payload (a Shield envelope) is never scanned or changed.
 
 ## Doctrine (Shepherd accounts)
 
