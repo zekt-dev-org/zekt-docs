@@ -206,7 +206,9 @@ jobs:
 
 - Only the run Zekt dispatched can report outputs. If it calls the action several times, the last
   call wins.
-- Return scalar values (strings, numbers, booleans): the Zekt Action exposes outputs as strings.
+- Prefer scalar values (strings, numbers, booleans). A requester on zekt-action 3.7.1 or later
+  receives objects and arrays as JSON; older versions turn them into unusable strings. See
+  [Reading step outputs](/zekt-docs/reference/zekt-action/#reading-step-outputs).
 - The step's result follows the GitHub run's conclusion. A run that reports outputs and then fails
   still fails the step.
 - Report outputs in plaintext, without `shield: true`. Shield doesn't cover step outputs, and a
