@@ -3,6 +3,8 @@ title: Zekt Action inputs and outputs
 description: Reference for zekt-dev-org/zekt-action@v3.
 ---
 
+import { Aside } from '@astrojs/starlight/components';
+
 `zekt-dev-org/zekt-action@v3`. The job must have `permissions: id-token: write`: the action signs in
 to Zekt with GitHub OIDC and takes no secret or token.
 
@@ -24,6 +26,7 @@ No input is strictly required, but some are needed depending on what you do.
 | `execution_mode` | `sequential` | Orchestration only. The plan's own `execution_mode` takes precedence. |
 | `wait` | `false` | Orchestration only. Wait for the orchestration to finish, checking every 30 seconds. Needs zekt-action 3.3.5 or later: see [Minimum version for `wait: true`](#minimum-version-for-wait-true). |
 | `wait-timeout-minutes` | `300` | Orchestration with `wait: true` only, and ignored without it. Stop waiting after this many whole minutes (1 or more) and fail the step. Empty means the default. The orchestration itself is not cancelled. New in [3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3). |
+| `mask-step-outputs` | `false` | Orchestration with `wait: true` only. Mask every step output value in this job's logs. Short values such as `1` are then masked wherever they appear in the log, so turn it on only when the outputs are sensitive. New in [3.7.1](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.7.1). |
 | `zekt-api-url`, `orchestration-api-url` | Built in (leave unset) | Leave these unset. From 3.5.0, a value you set is checked first: see [the URL checks](#zekt-api-url-and-orchestration-api-url). |
 
 ## Outputs
@@ -35,15 +38,39 @@ No input is strictly required, but some are needed depending on what you do.
 | `consumers-notified` | When sending an event | **Deprecated** since [zekt-action 3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3), and removed in its next major version. Always `0`: Zekt doesn't report how many consumers were notified. Don't rely on it. |
 | `execution_id` | `orchestrate: true` | The orchestration's ID. |
 | `execution_status` | `orchestrate: true` and `wait: true` | `completed`, `failed`, `timed_out` or `cancelled`. Not set when the wait stopped early (see [Failures](#failures)). |
-| `step_<step_id>_outputs_<field>` | `orchestrate: true` and `wait: true` | One output per step output field. An [excluded](/zekt-docs/orchestration/overview/#step-conditions) step sets none. |
+| `step_outputs` | `orchestrate: true` and `wait: true` | Every step's outputs as one JSON object, `{ "<step_id>": { "<field>": value } }`, exactly as the services reported them. Read it with `fromJSON()`. `{}` when no step reported outputs; left out, with a warning, above 900 KB. New in [3.7.1](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.7.1), and the recommended way to read outputs. |
+| `step_<step_id>_outputs_<field>` | `orchestrate: true` and `wait: true` | One output per step output field. An [excluded](/zekt-docs/orchestration/overview/#step-conditions) step sets none. From 3.7.1, only for some field names: see [Reading step outputs](#reading-step-outputs). |
 | `step_<step_id>_status` | `orchestrate: true` and `wait: true` | Each step's final state, such as `completed`, `excluded` or `failed`. Set for every step. |
 | `excluded_steps` | `orchestrate: true` and `wait: true` | The number of excluded steps, `0` when none. |
 
-Output values are strings. An object value comes through unusable, so have services return
-scalar outputs.
-
 `step_<step_id>_status` and `excluded_steps` are new in
 [zekt-action 3.3.0](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.0).
+
+### Reading step outputs
+
+From 3.7.1, read a step's outputs from `step_outputs`, through `env:`:
+
+```yaml
+- env:
+    SUBSCRIPTION_ID: ${{ fromJSON(steps.orch.outputs.step_outputs)['create-sub'].subscription_id }}
+  run: echo "Subscription ID: $SUBSCRIPTION_ID"
+```
+
+The per-field outputs `step_<step_id>_outputs_<field>` are still written, with these rules from
+3.7.1:
+
+- **Field names.** A field gets its own output only when its name is 1–128 characters of
+  `a-z A-Z 0-9 _ - .`. A field with a `.`, such as `x.y`, is read with bracket syntax:
+  `steps.orch.outputs['step_a_outputs_x.y']`. Any other field is only in `step_outputs`.
+- **Collisions.** If two step and field pairs would produce the same output name, neither is written.
+- **Reserved names.** A field that would produce a name the action writes itself isn't written:
+  `step_<step_id>_status`, `execution_status`, `excluded_steps` and `step_outputs`, and `resumed_from`
+  and `attempt`, which are reserved for future use.
+- **Values.** Objects and arrays are written as JSON. Before 3.7.1 they came through as
+  `[object Object]` or `1,2`, so services had to return scalar values.
+
+Every case that leaves a field out writes a warning (see [Log and job summary](#log-and-job-summary)),
+and the field is still in `step_outputs`.
 
 ## Minimum version for `wait: true`
 
@@ -69,6 +96,11 @@ cancelled orchestration. The expired sign-in ends the wait first.
 
 Move such pins to `@v3`, or to `@v3.3.5` or later if you pin exact versions.
 
+<Aside type="caution" title="Don't pin 3.6.0 or 3.7.0">
+	Releases 3.6.0 and 3.7.0 fail to load: every run fails with *An expression was expected* before
+	the action starts. Use 3.7.1 or later; `@v3` resolves to it.
+</Aside>
+
 ## Log and job summary
 
 With `orchestrate: true` and `wait: true`:
@@ -83,6 +115,17 @@ With `orchestrate: true` and `wait: true`:
   ends on time.
 - When the wait stops early (see [Failures](#failures)), the job summary has a **Stopped Waiting**
   row.
+
+From 3.7.1, these warnings say why a step's output isn't written as its own output. The step
+carries on, and the values are still in `step_outputs`:
+
+| When | Warning |
+| --- | --- |
+| A field name isn't 1–128 characters of `a-z A-Z 0-9 _ - .` | *Step '&lt;step_id&gt;' reported the output field "&lt;field&gt;", which is not 1-128 characters of a-z, A-Z, 0-9, _, - and ., so it is not written as its own output. Read it from the step_outputs output.* A field name over 80 characters is cut short with `…`. |
+| Two step and field pairs produce the same name | *step '&lt;a&gt;' field "&lt;f1&gt;" and step '&lt;b&gt;' field "&lt;f2&gt;" would all be written as &lt;name&gt;, so it is written for none of them. Read them from the step_outputs output.* |
+| A field would take a name the action writes itself | *Step '&lt;step_id&gt;' field "&lt;field&gt;" would be written as &lt;name&gt;, a name this action writes itself, so it is not written. Read it from the step_outputs output.* |
+| A step's outputs aren't a JSON object | *Step '&lt;step_id&gt;' reported outputs that are not a JSON object, so no* `step_<step_id>_outputs_*` *output is written for it. Read them from the step_outputs output.* |
+| `step_outputs` itself is too large | *The step_outputs output would be &lt;n&gt; bytes, more than the 921600 this action writes (GitHub allows 1 MB of outputs per job), so it is not written.* |
 
 ## Failures
 
