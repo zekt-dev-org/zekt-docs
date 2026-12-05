@@ -19,7 +19,7 @@ import { getCollection, render } from 'astro:content';
 
 const SITE = 'https://zekt-dev-org.github.io/zekt-docs/';
 const BASE_PATH = '/zekt-docs/';
-const MAX_BYTES = 300 * 1024;
+const MAX_BYTES = 400 * 1024;
 const MAX_SECTION_CHARS = 2000;
 const MAX_CODE_LINES = 15;
 
