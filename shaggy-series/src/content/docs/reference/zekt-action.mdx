@@ -33,7 +33,7 @@ No input is strictly required, but some are needed depending on what you do.
 
 | Output | When set | Description |
 | --- | --- | --- |
-| `status` | When sending an event (not with `orchestrate: true`) | `success` when the call succeeded. |
+| `status` | Sending an event or reporting step outputs; from 3.8.1 also with `orchestrate: true` | Sending an event or reporting step outputs: `success` when Zekt accepted it, `failed` when the step failed. With `orchestrate: true`: `failed` when the step failed, and not set on success (use `execution_id` and `execution_status`). `failed` is set from [3.8.1](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.8.1), for any failure, including invalid input before anything is sent; earlier versions left `status` unset when the step failed. |
 | `event-id` | When sending an event | The event's ID: the same value consumers receive as `zekt.correlationId`. A run delivers [one event](/zekt-docs/provider/zekt-action/#how-sending-works), so every send in the same run returns the first send's `event-id`. |
 | `consumers-notified` | When sending an event | **Deprecated** since [zekt-action 3.3.3](https://github.com/zekt-dev-org/zekt-action/releases/tag/v3.3.3), and removed in its next major version. Always `0`: Zekt doesn't report how many consumers were notified. Don't rely on it. |
 | `execution_id` | `orchestrate: true` | The orchestration's ID. |
@@ -132,7 +132,8 @@ carries on, and the values are still in `step_outputs`:
 - Any refusal from Zekt fails the step with the server's error message.
 - With `wait: true`, an orchestration that fails, times out or is cancelled fails the step. Only
   `completed` passes; the action has no input to change that. To let the job carry on anyway, set
-  GitHub's `continue-on-error` on the step.
+  GitHub's `continue-on-error` on the step. From 3.8.1, a later step can then check
+  `steps.<id>.outputs.status == 'failed'`.
 - With `wait: true`, the step also fails, and stops waiting, when:
   - Zekt reports an orchestration state the action doesn't know: *Orchestration &lt;id&gt; reported
     status '&lt;status&gt;', which this version of zekt-action does not know…* Update to the latest v3
