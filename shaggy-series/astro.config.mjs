@@ -95,8 +95,9 @@ export default defineConfig({
 					label: 'Operate',
 					items: [
 						{ label: 'Delivery tracking', slug: 'operate/deliveries' },
-						{ label: 'Webhook health', slug: 'operate/webhook-health' },
-						{ label: 'Connections and blast radius', slug: 'operate/connections-view' },
+						{ label: 'Health and webhooks', slug: 'operate/webhook-health' },
+						{ label: 'Manage repositories in bulk', slug: 'operate/bulk-repositories' },
+						{ label: 'Connections and Organization Map', slug: 'operate/connections-view' },
 						{ label: 'Audit log', slug: 'operate/audit-log' },
 						{ label: 'Your account', slug: 'operate/account' },
 						{ label: 'Members and Flock', slug: 'operate/members' },

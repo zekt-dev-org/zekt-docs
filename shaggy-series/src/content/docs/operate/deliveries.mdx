@@ -23,15 +23,48 @@ it started a run, and how that run finished.
 | **Dispatched** | GitHub accepted the `repository_dispatch`. |
 | **Sent (completion not tracked)** | Accepted, but the receiving repository has [Track Completion](/zekt-docs/consumer/enable-repository/#track-completion) off. Counts as a success. |
 | **Confirmed** | The receiving run started. |
-| **Completed** | The receiving run finished. The row shows the Dispatched, Confirmed and Completed times, and a retry count. The run's conclusion is in the [dispatch queue](#dispatch-queue)'s send log. |
+| **Completed** | The receiving run finished. The row shows the Dispatched, Confirmed and Completed times, and its attempt. The run's conclusion is in the [dispatch queue](#dispatch-queue)'s send log. |
 | **Failed** | This attempt was refused or errored. Each attempt has its own row. |
 | **Schema Violations** | The payload failed the service's enforced [schema](/zekt-docs/provider/schemas/) and wasn't delivered. |
 | **Filtered** | Blocked by the consumer's [Inquisition](/zekt-docs/consumer/inquisition/) filter rules. |
 
-A row can also show a schema check: valid, invalid, not validated or unavailable.
+A row can also show a schema check: valid, invalid, not validated or unavailable. An event that was
+checked against a schema has a **Schema backed (vX)** badge, which opens that schema version in the
+Directory.
 
 With Track Completion on, deliveries move from *Dispatched* to *Confirmed* to *Completed* on their
 own. The consumer doesn't add any step or API call.
+
+Each delivery says which of your services it belongs to, and what sent it: the event from your
+workflow, a replay or a retry. It shows the service's own name and, separately, the name of the
+GitHub workflow run that sent the event. When an event reached several consumers, each consumer's
+delivery is shown on its own.
+
+### Why one event has several rows
+
+The **Attempt** column and row labels say why one event appears as several rows:
+
+- several attempts at one send, for example *#2 of 3*;
+- repeated rows for one run that weren't sent;
+- separate runs to the same target within a minute;
+- one run sent to several targets;
+- replays and retries.
+
+A legend explains the labels. A delivery's details have a **What happened** panel that explains the
+row and opens the related rows.
+
+### Find deliveries
+
+- Filter by **consumer**, **service** and **event**: each of those column headers opens a list of the
+  column's values with their counts. Each list shows only the values the other filters leave.
+- Active filters appear as chips that you can clear one by one. They stay in place after a reload
+  and through the automatic refresh, and so does the status filter.
+- The list shows 25 deliveries a page. Choose 25, 50, 75 or 100 a page; your browser remembers the
+  choice for each list.
+- The dispatch queue and *Other sends* sections start collapsed, and each heading shows its row
+  count.
+
+Deliveries are kept for **90 days**: older ones are deleted. See [Retention](#retention).
 
 ## Dispatch queue
 
@@ -99,10 +132,18 @@ dispatch queue instead.
 <Aside type="tip" title="Providers">
 	Providers don't have a Failed Deliveries screen. To recover, use **Replay This Event** in a
 	delivery's detail view. It needs [Zekt Analytics](/zekt-docs/add-ons/analytics/), and allows up to 10
-	replays per delivery.
+	replays per delivery. Replaying closes the details window and shows the new delivery's id.
 </Aside>
+
+## Retention
+
+Event delivery history is kept for **90 days**. A connection's activity timeline, the
+[Inquisition](/zekt-docs/consumer/inquisition/) event log and Analytics
+[Insights](/zekt-docs/add-ons/analytics/#insights) show deliveries from the last 90 days; older
+deliveries are deleted. The dispatch queue covers the last 7 days, and failed deliveries are kept for
+30 days.
 
 ## Connection health
 
 **Directory → My Connections** shows each connection's health. See
-[Connections and blast radius](/zekt-docs/operate/connections-view/).
+[Connections, Organization Map and blast radius](/zekt-docs/operate/connections-view/).

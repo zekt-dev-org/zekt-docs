@@ -84,16 +84,21 @@ The channels don't all offer every operation. Each does what fits the one using 
 | Task | Web console | GitHub Actions | MCP |
 | --- | :---: | :---: | :---: |
 | Enable or disable a repository | ✓ | | |
-| Set up a provider service and its description | ✓ | | Create, set visibility, delete |
-| Offer a consumer service | ✓ | | |
-| Browse the Directory | ✓ | | Provider services |
+| Turn Chainlink on or off on a repository, set its hop limit | ✓ | | ✓ |
+| Set up a provider service and its description | ✓ | | Create, read, set visibility, delete |
+| Offer a consumer service | ✓ | | ✓ |
+| Publish and manage schema versions | ✓ | | ✓ |
+| Browse the Directory | ✓ | | ✓ |
 | Request access, subscribe, unsubscribe | ✓ | | ✓ |
-| Approve, deny or revoke access | ✓ | | ✓ |
+| Approve, deny or revoke access, auto-approval rules | ✓ | | ✓ |
 | Send events and payloads | | ✓ | |
 | Submit an orchestration | | ✓ | |
-| Follow an orchestration | ✓ | Its own run | |
-| Delivery status, event history, replay | ✓ | | ✓ |
+| Follow an orchestration | ✓ | Its own run | List, read, cancel |
+| Delivery status, event history, replay, dead letters | ✓ | | ✓ |
 | Account, members, billing, API tokens, analytics | ✓ | | |
+
+The web console's [Zekt Console](/zekt-docs/operate/vscode-and-mcp/#the-zekt-console) has a command
+for every MCP tool, run with your signed-in session.
 
 - **Enabling a repository** stays in the console on purpose: it needs *your* GitHub identity, so a
   person always does it.

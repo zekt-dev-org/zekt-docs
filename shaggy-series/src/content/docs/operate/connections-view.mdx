@@ -1,9 +1,12 @@
 ---
-title: Connections and blast radius
-description: See who is connected to whom, how healthy each connection is, and what a change would affect.
+title: Connections, Organization Map and blast radius
+description: See who is connected to whom, which Zekt services live under a GitHub owner, how healthy each connection is, and what a change would affect.
 ---
 
-The **Directory** section of the console has three views of your connections.
+import { Aside } from '@astrojs/starlight/components';
+
+The **Directory** section of the console has several views of your connections and of the services
+around you.
 
 ## My Connections
 
@@ -19,6 +22,61 @@ The **Directory** section of the console has three views of your connections.
 
 **Details** shows: Success Rate, Total Events, Failed Events, Last Activity, Established and
 Workflow Path.
+
+A connection's activity timeline shows deliveries from the last **90 days**, at most 100 a page.
+
+## Organization Map
+
+**Directory → Organization Map** shows Zekt services by the GitHub organization or personal account
+that owns their repository, then by publisher name. It has a graph, a details panel and a list of the
+services.
+
+Pick one or more owners:
+
+- your own GitHub account and the organizations you're a member of;
+- organizations your account has repositories in;
+- any other publisher in the Directory, with the search beside your organizations.
+
+The map is read-only. A service's links open its schema, its Zekt Registry entry, Browse Directory,
+or its repository on GitHub. Your own services also offer **Edit in Provider Services** or **Edit in
+Consumer Services**, which open the service's editor in **Providers → Service Descriptions**.
+
+### What GitHub organization members see
+
+If you're a member of a GitHub organization, in any role, the Organization Map shows you **every**
+Zekt service whose repository that organization owns: from every Zekt account, at every visibility
+level, unlisted and disabled services included. The same applies to your own personal GitHub
+account.
+
+- Seeing a service doesn't give you access to it. Request access as usual, and its owner decides.
+- For an unlisted service you see only as a member, the repository isn't named and the schema's
+  content isn't shown.
+- Zekt checks your membership with GitHub each time, through the Zekt GitHub App on that
+  organization. Where the App isn't installed, or GitHub doesn't answer, you see what Browse
+  Directory shows, and the page says why.
+- Outside collaborators and people with a pending invitation aren't members.
+
+An organization where the Zekt GitHub App isn't installed has a chip that says **none in Zekt**.
+Opening it says the App isn't installed there, so no Zekt service is grounded in it yet.
+
+### Details for an owner
+
+For each owner, the map shows:
+
+- counts by visibility level, publishers, schemas, Shield and Zekt accounts;
+- the owner's GitHub profile, including GitHub's verified-domain badge;
+- a **Signals** panel that counts facts such as services without a publisher name, or public
+  services without a schema.
+
+Selecting the owner in the graph shows whether it's an organization, its name, and how many Zekt
+accounts have services under it. If the organization is bound to
+[Zekt Gate](/zekt-docs/gate/overview/), its members also see the Microsoft Entra tenant it's bound
+to, and since when.
+
+<Aside type="tip">
+	An agent can list the services under one GitHub owner too: `zekt_browse_directory` takes an
+	`owner`. See [MCP](/zekt-docs/operate/vscode-and-mcp/#what-you-can-do-through-mcp).
+</Aside>
 
 ## Brokering
 
@@ -37,7 +95,12 @@ simulations before you change anything. Simulations are read-only and change not
 | Service | Delete, Require Shield |
 | Consumer | Revoke Access |
 
-## Chainlink topology
+In Blast Radius and in Brokering's Physical View, a webhook's details offer **Manage in Webhook
+Health**. See [Health and webhooks](/zekt-docs/operate/webhook-health/#webhook-health).
 
-With the Both persona, **Chainlink → Topology** shows event chains through your
-[Chainlink](/zekt-docs/add-ons/chainlink/) repositories.
+## Chainlink views
+
+With the Both persona, the **Chainlink** section shows event chains through your
+[Chainlink](/zekt-docs/add-ons/chainlink/) repositories: **Topology**, and **Runs** and **Payloads**
+for each run and the payload shapes seen. See
+[Follow your chains](/zekt-docs/add-ons/chainlink/#follow-your-chains).

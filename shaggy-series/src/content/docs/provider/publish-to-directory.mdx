@@ -13,7 +13,7 @@ subscription needs your approval or one of your [auto-approval rules](/zekt-docs
 
 | Visibility | Who can find it | Typical use |
 | --- | --- | --- |
-| **Unlisted** | Nobody can browse to it. Anyone you give the service's ID to can still request it through MCP; the console has no field for entering an ID. | Private arrangements with known partners. |
+| **Unlisted** | Nobody can browse to it. Anyone you give the service's ID to can still request it through MCP; the console has no field for entering an ID. Members of the GitHub organization that owns the repository can see it in [Organization Map](/zekt-docs/operate/connections-view/#organization-map), without the repository's name or the schema's content. | Private arrangements with known partners. |
 | **Organization** | Your own account, plus any account with an **active** repository under the same GitHub organization that owns the service, plus accounts that joined through a Shepherd invitation. If the owner is a personal GitHub account, only your own account qualifies. | Internal platform services within a company's GitHub organization. |
 | **Public** | Every signed-in Zekt account, plus the public [Zekt Registry](https://www.zekt.dev/zekt-registry.html), which anyone can browse without signing in. | Services offered to customers or partners at large. |
 
@@ -29,11 +29,22 @@ default) or **Public**.
 - A new **consumer service** starts at **Organization**. Zekt asks you to confirm before making one Public.
 - Re-listing an unlisted service puts it at **Organization**. Moving it to Public is a separate,
   deliberate step.
-- Changing visibility never ends existing subscriptions. Switching **Publish to Directory** off in the
-  service editor unlists the service straight away. The toggle under **Manage Existing** refuses to
-  unlist a service that still has active consumers.
+- Changing visibility never ends existing subscriptions. Unlisting a service that has active
+  subscribers asks you to confirm first, from the services list, the service editor and the
+  Directory alike. The subscribers keep their access.
 - If you set a **publisher name**, the public Registry shows it instead of your GitHub owner and
   repository name.
+- The Directory and the public Registry show what was published up to a minute ago. A service you
+  just published, changed or unlisted can take up to a minute to appear, change or disappear there.
+
+### Choosing a publisher name
+
+Under **Provider Display Name** (provider services) and **Publisher Name** (consumer services), the
+service form lists the publisher names that services under the selected repository's GitHub owner
+already use, each with its number of services. Typing filters the list.
+
+If what you type differs from an existing name only in capitals, spaces, punctuation or accents, the
+form offers **Use &lt;name&gt;**. The field is still free text.
 
 ## What subscribers see
 
@@ -61,7 +72,10 @@ The badge describes the GitHub owner of the provider's repository:
 | **Not checked** | Zekt hasn't been able to check the owner yet. |
 | **Basic Provider** | GitHub confirms the owner exists. It isn't a GitHub-verified organization and hasn't verified a domain. |
 | **GitHub Verified** | The owner is an organization that GitHub has verified. Zekt shows GitHub's verification and runs no check of its own. |
-| **Domain Verified** | Where available: the owner has proved ownership of a domain with a DNS TXT record. |
+| **Domain Verified** | Where available: the owner has proved ownership of a domain with a DNS TXT record. Verifying a domain needs the **Owner** [role](/zekt-docs/operate/members/#roles) on the account. |
+
+On the public [Zekt Registry](https://www.zekt.dev/zekt-registry.html), every card carries a
+**Consumer** or **Provider** label.
 
 <Aside type="caution" title="Know who you're dealing with">
 	The publisher name is chosen by the publisher. Check the trust badge, and before you subscribe to

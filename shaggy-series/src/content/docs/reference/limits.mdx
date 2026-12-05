@@ -29,6 +29,14 @@ Keep payloads small: a few KB of metadata rather than build artefacts.
 | Deliveries per bulk replay | 100 |
 | Time Travel replays per archived event | 1 |
 | Chainlink hop limit | 2–10 |
+| Repositories per [bulk repository](/zekt-docs/operate/bulk-repositories/) run | 200, and one run at a time per account |
+| Bulk run timing | A preview must be confirmed within 15 minutes. A repository not started within 30 minutes of confirming ends as *Expired*, unchanged. |
+| API token lifetime | 1 to 365 days; 90 by default |
+| Member invitation | Can be accepted for 14 days |
+| Message history | The last 12 months, up to 200 messages |
+| Event delivery history | 90 days |
+| A connection's activity timeline | 100 deliveries per page |
+| Paging by `skip` | Up to 2,000 for the list of services you can find, and 500 for the Inquisition event log. Past it, page with the `continuationToken`. |
 | Directory results per page | 100 |
 | Service avatar | 2 MB |
 

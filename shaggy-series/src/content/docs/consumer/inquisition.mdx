@@ -62,7 +62,15 @@ Each condition checks a field of the provider's payload: a path under `zekt.payl
 - The [dispatch queue](/zekt-docs/operate/deliveries/#dispatch-queue) shows the event as *Filtered*.
 - The provider sees *Filtered* in **Delivery Status**, but not your rule's name.
 
+The event log shows events from the last **90 days**. Through the API it's paged with a
+`continuationToken`; paging by `skip` stops at 500 (see [Limits](/zekt-docs/reference/limits/#counts)).
+
 A filtered event isn't sent, so you have no delivery usage for it.
+
+### Troubleshoot
+
+**Consumer → Inquisition → Troubleshoot** searches up to your **500** newest condemned events, and
+says how far back it looked. Each older page of condemned events loads as quickly as the first.
 
 <Aside type="note">
 	Inquisition doesn't apply to replays, or to events that subscribers fire into your

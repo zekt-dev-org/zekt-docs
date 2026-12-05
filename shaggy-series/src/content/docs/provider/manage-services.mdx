@@ -31,7 +31,8 @@ Workflow, Description, Owner Alias, Tags, Event Type, Visibility, Listed and Act
   Organization, check the audience preview, and choose **Save Changes**. Every access request still
   needs your approval.
 - **List or unlist:** use the **Listed** toggle. Re-listing lists the service at Organization, never
-  straight to Public. You can't unlist here while the service has approved consumers.
+  straight to Public. Unlisting a service that has active subscribers asks you to confirm first; the
+  subscribers keep their access.
 - **Edit:** the pencil opens the service editor.
 - **Delete:** the bin. It's blocked while there are active subscribers (*Active Consumers Detected…
   You must revoke their access before you can delete this service.*). Otherwise you confirm, and the
@@ -59,6 +60,12 @@ subscriptions from M consumers* (plus *(K inactive)* for paused ones).
   how many of their repositories receive it.
 - Click a row to see the consumer repository, the approval date and the status (Active or Paused).
 - Ended subscriptions aren't listed. Self-trigger subscriptions are listed in their own section.
+- Hovering, focusing or clicking a service name opens a card with the service's avatar, the start of
+  its description, its event, whether it uses the schema registry, and links to its description and
+  its schema. **Provider → Delivery Status** has the same card.
+- The list shows 25 entries a page. Choose 25, 50, 75 or 100 a page; your browser remembers the
+  choice for each list. The same paging is on Provider → Repos, Delivery Status and Schema Handling,
+  and on Consumer → Repos, Requests, Subscriptions and Received Events.
 
 <Aside type="note">
 	To revoke a subscriber, use **Provider → Access → Revoke Access**. The Subscribers tab has no

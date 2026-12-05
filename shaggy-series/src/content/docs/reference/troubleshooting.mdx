@@ -64,6 +64,25 @@ Also check that the job has `permissions: id-token: write`.
 
 See the error table in [Enable a provider repository](/zekt-docs/provider/enable-repository/#if-enabling-fails).
 
+## Zekt can't read a repository's workflow status
+
+When GitHub refuses a workflow status read (`403`), the repository's **Workflow status** window says
+that either GitHub's API rate limit is used up, or Zekt has no access to the repository: a missing
+permission of the Zekt GitHub App, or an organization that requires SAML single sign-on. Check
+[Health → GitHub Health](/zekt-docs/operate/webhook-health/#github-health) for missing permissions,
+and authorize Zekt for the organization in GitHub if it uses SSO.
+
+## Repositories the App can no longer see
+
+[Global options → Repositories needing attention](/zekt-docs/operate/bulk-repositories/#repositories-needing-attention)
+lists the repositories that have an active role in Zekt but that the Zekt GitHub App can no longer
+see.
+
+## An error with a request id
+
+An unexpected server error answers with a general message and a **request id**, never with
+internal detail. Quote the request id to [Zekt support](/zekt-docs/operate/support/).
+
 ## New work stopped
 
 If dispatches, orchestrations and replays stop while reading and settings still work, check

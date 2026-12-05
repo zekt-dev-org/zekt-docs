@@ -1,6 +1,6 @@
 ---
 title: Members and Flock
-description: Share an account with colleagues using member roles, or bill another person's account to yours with Flock.
+description: Share an account with colleagues using member roles and invitations, or bill another person's account to yours with Flock.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -23,7 +23,14 @@ Manage members under **Profile → Members**.
 | **Billing** | Invoices, payment method and usage, plus everything a Member can do. |
 | **Member** (default) | Everyday product use. No billing and no member management. |
 
-Everyone on the account can see who belongs to it. Only owners can add, change or remove members.
+Everyone on the account can see who belongs to it.
+
+Some actions need a particular role:
+
+| Needs | Actions |
+| --- | --- |
+| **Owner** | Adding, changing and removing members, and withdrawing invitations. Ending a contract: unsubscribing, or revoking a subscriber's access. Publishing, deleting or deprecating a [schema](/zekt-docs/provider/schemas/) version. Rotating a webhook secret and verifying a domain. Managing [Disciples](#flock-shepherd-and-disciple-accounts): Shepherd invitations, removing a Disciple, a Disciple's API tokens and [Doctrine](/zekt-docs/add-ons/shield/#doctrine-shepherd-accounts) changes. |
+| **Billing** or **Owner** | Invoices and other billing details, including the [Annual tab](/zekt-docs/billing/how-billing-works/#the-billing-section), and the monthly cost estimate on the [Shield](/zekt-docs/add-ons/shield/) screen. A member without the role is told to ask an account owner. |
 
 ### Add a member
 
@@ -31,10 +38,16 @@ Everyone on the account can see who belongs to it. Only owners can add, change o
 
 1. Go to **Profile → Members**.
 2. Type the person's **GitHub username** and choose a role.
-3. Confirm. The person is added straight away. Zekt sends no invitation and no email, so let them
-   know yourself.
+3. Confirm. Zekt sends the person an **invitation**. Until they answer, the list shows them as
+   **Invited**, and an owner can withdraw the invitation.
+4. The person accepts or declines it. They become a member only when they accept.
 
 </Steps>
+
+- An invitation can be accepted for **14 days**. After that, an owner invites the person again.
+- The person sees the invitation under **Profile → Members → Your invitations and memberships**. If
+  they have no Zekt account of their own, they see it on the onboarding page when they sign in, with
+  **Accept** and **Decline**.
 
 Common messages when adding someone:
 
@@ -45,6 +58,13 @@ Common messages when adding someone:
 | *We could not check that username with GitHub just now. Nothing has changed* | GitHub didn't answer. Try again shortly. |
 | *already owns this account* / *already a … on this account* | The person is already on the account. Change their role instead. |
 
+### Your invitations and memberships
+
+**Profile → Members** has a **Your invitations and memberships** panel. It lists:
+
+- the invitations you've received, with **Accept** and **Decline**;
+- the accounts you belong to, with **Leave**. The last owner of an account can't leave it.
+
 ### Change or remove members
 
 Use the filters **Active**, **Owners**, **Removed** and **All** to find people. Removed members stay
@@ -52,17 +72,16 @@ in the list as history.
 
 To protect the account:
 
-- The **last owner** can't be removed or demoted. Add another owner first.
+- The **last owner** can't be removed, demoted or leave. Add another owner first.
 - The **account owner**, the GitHub login the account belongs to, can't be removed or demoted on
   this screen.
-
-Only owners can remove members. To leave an account, ask one of its owners to remove you.
 
 ### When someone leaves a GitHub organization
 
 If someone is removed from a GitHub organization that has the Zekt GitHub App installed, Zekt removes
 them from **every** Zekt account they're a member of. This applies however they were added, and to
-all of their accounts, not only those connected to that organization. An owner can add them back.
+all of their accounts, not only those connected to that organization. Their open invitations that
+are linked to the organization are withdrawn too. An owner can add them back.
 
 There are two exceptions:
 
@@ -74,10 +93,15 @@ Joining a GitHub organization never grants access to any Zekt account.
 ### Which account you act for
 
 - If you own a Zekt account, you always act for that account.
-- If you don't own an account but are a member of one, you act for that account.
+- If you don't own an account but are a member of one, you act for that account, on every screen.
+  You don't need a Zekt account of your own.
 - If you don't own an account and are an active member of **more than one**, Zekt can't tell which
   one you mean. You can sign in, but you aren't linked to any account and are told to contact
   [Zekt support](mailto:support@zekt.dev).
+
+What you do is recorded as you: approval notices and the approval history name the person who acted,
+not the account owner. Marking a [message](/zekt-docs/operate/messages/) as read, or snoozing it,
+applies to you only.
 
 <Aside type="note" title="GitHub organization membership doesn't give access">
 	Being a member of a GitHub organization gives you no access to any Zekt account, even if that
@@ -89,18 +113,25 @@ Joining a GitHub organization never grants access to any Zekt account.
 
 Use **Profile → Flock** when another person should keep their own Zekt account but have its costs
 billed to yours. The paying account is the **Shepherd**. The linked account is a **Disciple**.
+Managing Disciples needs the **Owner** role on the Shepherd account.
 
 <Steps>
 
 1. In the Shepherd account, go to **Profile → Flock** and create an invitation for the other
-   person's **GitHub username**. You can restrict the link to a GitHub organization that you both
-   belong to.
+   person's **GitHub username**. Inviting a login that doesn't exist, or that is an organization, is
+   refused at once. You can restrict the link to a GitHub organization that you both belong to.
 2. Send the link yourself. Zekt doesn't email it. It's valid for **7 days**.
 3. When the person accepts:
 	- their account becomes a Disciple account, and its costs are billed to the Shepherd;
 	- they're also added as a member of the Shepherd's account.
 
 </Steps>
+
+- The invitation is tied to the invitee's **GitHub account**, not to their login. If they rename
+  their GitHub account, they can still accept it, and someone who later takes the old login can't.
+- An invitation restricted to a GitHub organization needs the Zekt GitHub App on that organization.
+  Where Zekt can't check the invitee's membership, accepting is refused with *could not check your
+  membership*.
 
 A Shepherd can also limit what its Disciples connect to with [Doctrine](/zekt-docs/add-ons/shield/#doctrine-shepherd-accounts).
 

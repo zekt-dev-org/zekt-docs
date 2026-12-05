@@ -1,22 +1,49 @@
 ---
-title: Webhook health
-description: Check and rotate the webhooks Zekt manages on your provider repositories.
+title: Health and webhooks
+description: Check the Zekt GitHub App's permissions, ping, rotate and redeploy the webhooks Zekt manages, and see what Zekt recorded about a run.
 ---
+
+import { Aside } from '@astrojs/starlight/components';
+
+The **Health** section of the console has tabs for an overview, **GitHub**, **Webhook Health**,
+**Domain Trust** and **Run Correlations**.
+
+## GitHub Health
+
+**Health → GitHub Health** shows the permissions your installation of the Zekt GitHub App has
+actually granted, as GitHub reported them, and when GitHub reported them.
+
+- It lists each permission Zekt uses: **metadata** (read), **contents** (write), **actions**
+  (write), **webhooks** (write) and **checks** (read).
+- A permission that isn't granted, or is granted at too low a level, is shown in red with the level
+  Zekt needs. The page says how many are missing and where to accept them on GitHub.
+- It says whether the installation is suspended.
+- Other permissions the installation has granted are listed separately.
+- Until Zekt has recorded the installation's permissions, the page says **Not checked**, and why.
+
+See [GitHub access](/zekt-docs/security/github-access/) for what each permission is used for.
+
+## Webhook Health
 
 When you enable a provider repository, Zekt adds a webhook to it so it can see workflow runs. Zekt
 creates, secures and removes these webhooks for you. You never handle the webhook secret.
 
 Go to **Health → Webhook Health**. It's available with the Provider or Both persona, and lists the
-webhooks on your active provider repositories.
+webhooks on your active provider repositories. The rows open collapsed, and the row you last opened
+is marked. The OIDC card also starts collapsed. Add-on states read green when on and red when off.
 
-## Ping a webhook
+In **Directory → Blast Radius** and **Brokering → Physical View**, a webhook's details offer
+**Manage in Webhook Health**, which opens this tab with that webhook expanded and selected.
+
+### Ping a webhook
 
 Choose **Ping Webhook**. GitHub sends a test event, and the result is shown. Use it after changes on
 GitHub, or when events stop arriving.
 
-## Rotate the secret
+### Rotate the secret
 
-Choose **Cycle Secret**. Zekt creates a new webhook secret and updates GitHub.
+Choose **Cycle Secret**. Zekt creates a new webhook secret and updates GitHub. It needs the
+**Owner** [role](/zekt-docs/operate/members/#roles) on the account.
 
 - Zekt also rotates every secret automatically every **30 days**.
 - The tab shows the last rotation, how many rotations there have been, and when the next one is due.
@@ -24,3 +51,30 @@ Choose **Cycle Secret**. Zekt creates a new webhook secret and updates GitHub.
 
 Rotations, including automatic ones and failures, are recorded in the
 [audit log](/zekt-docs/operate/audit-log/).
+
+### Redeploy a webhook
+
+Webhooks that Zekt creates on newly enabled repositories use a new Zekt address. Existing webhooks
+aren't changed, and keep working.
+
+To move an existing webhook to Zekt's current address, choose **Redeploy Webhook** on the provider
+repository. The webhook keeps its secret and its delivery history. On a
+[Chainlink](/zekt-docs/add-ons/chainlink/) repository, which is both a provider and a consumer, the
+one webhook keeps serving both sides.
+
+<Aside type="note">
+	Repositories that are only consumers can't be redeployed yet. They keep their webhook, which keeps
+	working.
+</Aside>
+
+## Run Correlations
+
+In **Health → Run Correlations**, click a row in **Recent Activity** to select it, and open it to see
+what Zekt stored about the run:
+
+- event type, workflow, job, trigger, actor, ref and commit;
+- service origin and Shield envelope;
+- orchestration step and block details;
+- links to the GitHub run and commit.
+
+The selection and the rows you opened stay in place through the automatic refresh.

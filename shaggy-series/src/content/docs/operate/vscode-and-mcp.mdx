@@ -1,6 +1,6 @@
 ---
 title: MCP and API tokens
-description: Connect AI agents and other MCP clients to Zekt, using scoped API tokens.
+description: Connect AI agents and other MCP clients to Zekt using scoped API tokens, and run the same operations from the Zekt Console.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -28,7 +28,8 @@ Tokens** and **MCP Setup Docs**. API Access is shown to accounts that pay their 
 1. Go to **Profile → API Access** and create a new token.
 2. Give it a name that says where it will be used, for example `triage-agent` or `release-pipeline`.
 3. Choose its **scopes** (see below).
-4. Choose an expiry: **30**, **90** (the default), **180** or **365 days**, or **No expiration**.
+4. Choose how long it lives: **1 to 365 days**, **90** by default. Every token expires: there's no
+   *No expiration* option.
 5. Copy the token. **It's shown only once.** Store it in a secret store, such as GitHub Secrets or
    your operating system's credential store.
 
@@ -50,11 +51,21 @@ A call that needs a scope the token doesn't have is rejected with **403**.
 Give each token only the scopes it needs. A token that only reads delivery status should have no
 other scopes.
 
+### What a token can't do
+
+Some of Zekt's routes act for a **person** signed in to Zekt, for example Shield → Doctrine, the
+audit log, repository and workflow settings, and Shepherd invitations. With an API token they answer
+**403** with `"error": "person-required"` and a sentence saying an API token can't use them. Do
+these in the web console.
+
 ### Expiry and revocation
 
 - The token list shows each token as **Active**, **Expired** or **Revoked**, with the date it was
   last used.
-- Revoking takes effect immediately.
+- A request for a token that doesn't say when it expires gets **90 days**.
+- Tokens created before every token had to expire, without an expiry, keep working until you revoke
+  them.
+- Revoking takes effect immediately. You can remove expired tokens from the list.
 - An expired or revoked token gets *Invalid or expired API token*.
 
 ### Tokens that create tokens
@@ -62,13 +73,20 @@ other scopes.
 A token can create new tokens, but only with these limits:
 
 - the new token's scopes must be a subset of its own;
-- it must have an expiry, no later than the creating token's own expiry.
+- the new token can't expire later than the creating token.
 
-You can only create a token with **No expiration** while signed in to the console.
+### Paging through long lists
+
+A connection's activity timeline, the [Inquisition](/zekt-docs/consumer/inquisition/) event log and
+the list of services you can find return a `continuationToken` with each page. Send it back with the
+next request to read the next page. Each page then takes the same time however far into the list it
+is. Paging by `page` or `skip` still works, up to the limits on the
+[Limits](/zekt-docs/reference/limits/#counts) page.
 
 ## MCP
 
-Zekt is a remote MCP server over Streamable HTTP. Each request is independent (stateless).
+Zekt is a remote MCP server over Streamable HTTP. Each request is independent (stateless). The
+server is version 2.
 
 ### Connect a client
 
@@ -98,25 +116,50 @@ Keep any file that holds your token out of version control.
 
 ### What you can do through MCP
 
-Reading needs only a valid token. Every change needs the `manage` scope.
+Each tool acts on the same services, subscriptions, requests and deliveries as the dashboard, under
+the same rules, and answers the dashboard's record with the dashboard's field names. Reading needs
+only a valid token. Every change needs the `manage` scope.
 
 | Area | Tools |
 | --- | --- |
 | Account | Account summary. |
-| Directory | Browse the Directory and services. |
-| Provider services | List and create services, set visibility, list and whitelist workflows. |
-| Access | Pending requests, approve, deny, subscribers, revoke. |
-| Consumer | Repositories, subscriptions, subscribe (by service ID), unsubscribe. |
-| Events | Delivery status, event history (up to 50 per call), replay (by the original provider only). |
+| Directory | Browse the Directory and services, in pages. `zekt_browse_directory` takes an optional `owner` (a GitHub login) and lists only the services whose repository that owner holds. Read a service's published schema before subscribing. |
+| Provider repositories | List your provider repositories. |
+| Provider services | List your services. Read one with every setting the service editor shows (`get_service`; another account's service answers *not found*). Create a service (`create_service` changes only the fields it's given), set its visibility, switch schema enforcement, and delete it (`delete_service`, which also deletes its schemas and avatar, and is refused while the service has active subscribers). List and whitelist workflows, and list the [requesting workflows](/zekt-docs/provider/workflows-and-services/#request-workflows) (`list_requesting_workflows`). |
+| Consumer services | List, read, create, change and delete your [consumer services](/zekt-docs/consumer/consumer-services/). |
+| Schemas | Validate, publish, deprecate and delete schema versions, for provider and consumer services. |
+| Access | Pending requests, approve, deny, subscribers, revoke. Read and remove your own access requests. Manage auto-approval rules, switch auto-approval on or off, and read its audit trail. |
+| Consumer | Repositories, subscriptions, subscribe (by `serviceId`) and unsubscribe. `zekt_subscribe` takes a message to the provider and event filters (successful runs only, failed runs only, branches), as the request form does. Change a subscription's settings, read its schema, set its schema version policy and acknowledge a new version. Read the events you received over the last 30 days. |
+| Events | Delivery status, event history (up to 50 per call), replay (by the original provider only). List, retry and dismiss dead letters. Read your dispatch queue and ledger. |
+| Orchestrations | List, read and cancel the orchestrations you submitted, and set how many may run at once where that setting is offered. `get_orchestrations_overview`, `list_orchestration_steps` and `list_orchestration_invocations` answer the Orchestrations page's Overview, Processing and Service Invocations views. |
+| [Chainlink](/zekt-docs/add-ons/chainlink/#from-an-agent-or-the-zekt-console) | `enable_chainlink`, `disable_chainlink` and `set_chainlink_max_hops`. |
+
+**Profile → API Access → MCP Setup Docs** lists every tool with its parameters, and has an **Errors**
+section and a **What Changed in 2.0** section.
 
 Three read-only resources are also available: account summary, provider repositories and consumer
 repositories.
 
 <Aside type="caution" title="Dispatching isn't available through MCP">
-	To send events, use the [Zekt Action](/zekt-docs/provider/zekt-action/) in a workflow.
+	`zekt_dispatch` sends nothing. To send events, use the [Zekt Action](/zekt-docs/provider/zekt-action/)
+	in a workflow.
+</Aside>
+
+<Aside type="note" title="Clients written for MCP 1.x">
+	Version 2 changed what a client receives. Fields follow the dashboard's names, for example
+	`list_pending_requests` answers `id`, not `requestId`; `zekt_event_history` answers `deliveries`,
+	not `events`; and `list_my_consumer_repos` answers `repositories`, not `repos`. A refused call is
+	an error result, not a successful one (see [Errors](#errors)). See **What Changed in 2.0** in MCP
+	Setup Docs.
 </Aside>
 
 ### Errors
+
+A tool call must name its tool with the key `name`, in lower case and only once, as the MCP
+specification does. Any other spelling is refused as invalid parameters.
+
+A refused tool call is an MCP error result (`isError: true`) with a `code`, a `message` and, where
+there is one, a more specific `reason`.
 
 | Response | Meaning |
 | --- | --- |
@@ -124,6 +167,9 @@ repositories.
 | 403 (JSON-RPC `-32003`) | The token lacks a scope (the error names it), or your account can't start new work, for example a replay while a payment is overdue (see [billing](/zekt-docs/billing/how-billing-works/#when-a-payment-fails)). |
 | 503 (JSON-RPC `-32603`) | Zekt couldn't check your account's standing. Retry. |
 | 429 | Rate-limited. Wait for `Retry-After`. |
+
+An unexpected server error answers with a general message and a **request id**, never with internal
+detail. Quote the request id to [Zekt support](/zekt-docs/operate/support/).
 
 ### Rate limits
 
@@ -135,9 +181,26 @@ Every request to the MCP endpoint counts, including housekeeping such as `tools/
 
 See [Limits](/zekt-docs/reference/limits/#rate-limits).
 
+## The Zekt Console
+
+The web console also has the **Zekt Console**, with a command for every MCP tool. Its commands run
+through the dashboard with your signed-in session, so they need no API token. For example:
+
+- `directory [query] --owner <login>` lists the services whose repository that GitHub owner holds;
+- `service` shows one of your services with every setting, as `get_service` does;
+- `subscribe` takes `--message`, `--branches`, `--success-only` and `--failure-only`;
+- `provider-repos` and `consumer-repos` mark Chainlink repositories, and `consumer-repos` shows each
+  repository's id;
+- `chainlink-enable`, `chainlink-disable` and `chainlink-hops` manage
+  [Chainlink](/zekt-docs/add-ons/chainlink/);
+- `orchestrations-overview`, `orchestration-steps` and `invocations` show the Orchestrations views;
+- `requesting-workflows` lists the [requesting workflows](/zekt-docs/provider/workflows-and-services/#request-workflows);
+- `replay` replays one of your deliveries to its consumer, and `subscriptions` lists your
+  subscriptions.
+
 ## Usage and cost
 
-MCP tool calls and resource reads are billed as usage. Connection housekeeping isn't billed:
-initialising, pinging, list calls and notifications. See
+MCP tool calls are billed as usage. Connection housekeeping isn't billed: initialising, pinging,
+list calls and notifications. See
 [zekt.dev/zekt-pricing](https://www.zekt.dev/zekt-pricing.html), and track usage under
 **Management → Billing → Current Usage**.

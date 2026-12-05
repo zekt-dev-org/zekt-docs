@@ -49,11 +49,16 @@ Next: [whitelist a workflow and shape it into a service](/zekt-docs/provider/wor
 | *GitHub App installation was cancelled or uninstalled.* | Start again and complete the installation on GitHub. |
 | **Repository Already Enabled** | Another Zekt account holds it. See [one account per repository](/zekt-docs/operate/account/#one-account-per-repository). |
 | **Repository Role Conflict** | The repository is already a consumer in your account. A repository can have both roles only with [Chainlink](/zekt-docs/add-ons/chainlink/). |
+| `409` `repository_replaced` | The repository was deleted on GitHub and created again under the same name, so re-enabling it is refused. Enable it as a new repository. |
+
+To enable or disable many repositories at once, use
+[Bulk repository management](/zekt-docs/operate/bulk-repositories/).
 
 ## Disable a repository
 
 Turn off the toggle and confirm with **Disable Repository**. Zekt removes its webhook from the
-repository.
+repository. If the Zekt GitHub App can no longer see the repository and the webhook couldn't be
+removed, Zekt says the webhook was **not removed**: remove it on GitHub yourself.
 
 Zekt refuses to disable a provider repository while:
 
@@ -63,6 +68,6 @@ Zekt refuses to disable a provider repository while:
 - one of its services is **published** in the Directory.
 
 <Aside type="note">
-	You can't unwhitelist a workflow that has subscribers (*Cannot Unwhitelist Workflow*). Revoke the
-	subscribers' access first, in **Provider → Access**.
+	You can't unwhitelist a workflow whose service has an active or paused subscription (*Cannot
+	Unwhitelist Workflow*, `409`). End or remove the subscriptions first, in **Provider → Access**.
 </Aside>

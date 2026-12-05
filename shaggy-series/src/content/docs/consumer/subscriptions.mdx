@@ -21,7 +21,8 @@ For each repository, there are two actions:
 - **Schema:** set your [schema version policy](/zekt-docs/provider/schemas/#for-subscribers).
 - **Remove:** in **Remove Subscription**, choose **Confirm Removal**, or **Keep Subscription** to
   cancel. The repository stops receiving events, the subscription ends, and the provider is told. To
-  undo it, request access again.
+  undo it, request access again. Only an account **Owner** can remove a subscription: other members
+  of the account are refused. See [Roles](/zekt-docs/operate/members/#roles).
 
 The schema version policy is the only setting you can change on an existing subscription. Branch
 limits can't be changed after approval. To change them, remove the subscription and request access
