@@ -16,8 +16,10 @@ Your bill has two parts:
 - **Fixed fees per repository**: a base fee for each enabled repository, plus a fee for each add-on
   ([Analytics](/zekt-docs/add-ons/analytics/), [Shield](/zekt-docs/add-ons/shield/),
   [Chainlink](/zekt-docs/add-ons/chainlink/)) enabled on it.
-- **Usage**: what you actually use, such as API calls, webhooks, storage, MCP calls, archive and
-  network transfer.
+- **Usage**: only what you cause and can count yourself: events delivered, the payload they carry,
+  MCP tool calls and, with Analytics, archive operations.
+
+A promotional discount applies to the repository fees only.
 
 Fixed fees are **pro-rated by the day**. You pay only for the days a repository or add-on was active
 in the month. A repository in Chainlink mode is charged the Chainlink fee for those days, and the base
@@ -33,9 +35,8 @@ side. Usage isn't pro-rated, because it's already measured as you go.
    country, so invoices can show the right tax. Without it, the card is refused.
 2. **Use Zekt for 7 days.** About 24 hours before the trial ends, an in-app message (not an email)
    reminds you.
-3. **After the trial, service just continues.** Nothing is billed during an active trial. If you keep
-   the account, usage from the trial is billed with the first invoice, and fixed fees start from the
-   day the trial ended.
+3. **After the trial, service just continues.** No day of the trial is billed: neither repository
+   fees nor usage inside the trial period. Billing starts after the trial ends.
 
 </Steps>
 
@@ -63,15 +64,32 @@ Zekt itself doesn't send billing emails.
 
 ## The Billing section
 
-Go to **Management → Billing**:
+Go to **Management → Billing**. Invoices and other billing details need the **Billing** or **Owner**
+[role](/zekt-docs/operate/members/#roles) on the account. A member without it is told to ask an
+account owner.
 
 | Tab | Shows |
 | --- | --- |
 | **Current Usage** | This month's estimated total, your fixed fees (base and each add-on), and usage by type. If pro-rating applies, a *Pro-rated Billing Applied* notice appears. |
 | **Cost Breakdown** | Costs per repository and per service. |
-| **History** | A monthly chart, and past months broken down per repository. |
+| **History** | A monthly chart of the **last 12 months**, oldest first, with their total, and past months broken down per repository. |
+| **Annual** | A year's statement. See [Annual statement](#annual-statement). |
 | **Forecast** | A projection for the month, with recommendations. |
 | **Payment Method** | Your card (brand and last four digits), the billing email, banners about payment problems, and your invoices. |
+
+A month shows a usage section only if it charged usage, and lists delivered payload on its own row.
+
+### Annual statement
+
+The **Annual** tab, after **History**, shows one year. Pick a year to see:
+
+- what was invoiced, the tax, what was paid and what is outstanding;
+- what wasn't charged, and why;
+- the growth on the previous year, when there is one;
+- each month with its invoice. Each month keeps its invoice number, and **Open invoice** and **PDF**
+  fetch a fresh link to that invoice.
+
+**Download CSV** saves the year.
 
 ## Change your card
 

@@ -1,0 +1,97 @@
+---
+title: Manage repositories in bulk
+description: Enable, disable or validate many repositories at once, and find the repositories the Zekt GitHub App can no longer see.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+**Bulk repository management** lists every repository the Zekt GitHub App can see, and lets you
+enable, disable or validate many of them in one run. Open it from the **Global options** menu (⋮) in
+the console.
+
+The ways to enable and disable a single repository, under
+[Provider → Repos](/zekt-docs/provider/enable-repository/) and
+[Consumer → Repos](/zekt-docs/consumer/enable-repository/), are unchanged.
+
+## Find repositories
+
+Repositories are grouped by owner, with their type and their **Zekt state**. Search the list, and
+filter it by owner, type and state. A repository that another Zekt account has enabled isn't listed.
+
+At the top of the **Zekt state** filter are two choices. Choosing one clears your selection.
+
+| Choice | Shows |
+| --- | --- |
+| **Installed, not active** | Repositories the App can see that have no active role in Zekt. |
+| **Active, app missing** | Repositories that still have an active role in Zekt, but that the App can no longer see. |
+
+### Repository states
+
+| State | Meaning |
+| --- | --- |
+| **Active, app missing** | A role is still active, but the App can no longer see the repository. Its details show its repository fee and offer **Grant access on GitHub**, or disabling it. |
+| **App access lost (disabled)** | The App can no longer see the repository, and no role is active. There's nothing to do. |
+| **Not checked** | GitHub didn't answer for the repository's installation, so Zekt can't tell whether the App still sees it. A note asks you to reload. The repository can only be validated. |
+
+Zekt says the App lost access only when GitHub listed the installation in full.
+
+### Repository details
+
+Each row's menu opens **Repository details**: the repository's facts on GitHub, its Analytics,
+Shield and completion-tracking settings, and its last validation.
+
+## Run a bulk action
+
+<Steps>
+
+1. Select the repositories, up to **200** in one run.
+2. Choose an action:
+	- **Enable**: as Provider, as Consumer or as Chainlink;
+	- **Disable**: the provider role, the consumer role, or all roles;
+	- **Validate**.
+3. Check the **preview**. It shows what will happen to each selected repository, grouped by outcome,
+   and the repository fees on the [price list](https://www.zekt.dev/zekt-pricing.html) that start or
+   stop. Nothing changes yet.
+4. Confirm within **15 minutes**. After that, the preview is made again.
+
+</Steps>
+
+Once you confirm, the run belongs to Zekt, not to the window:
+
+- It carries on if you close the window, switch section, reload or sign out. While it runs, the
+  **Global options** button shows its progress, and a notification says when it has finished.
+- **Stop** ends it early. Repositories not yet started are left unchanged.
+- A repository not started within **30 minutes** of confirming ends as **Expired**, and is left
+  unchanged.
+- An account has one run at a time.
+
+### Outcomes
+
+Each repository ends with its own outcome, such as *enabled*, *already done*, *refused* (with the
+reason) or *failed*. A refusal on one repository never affects the others. **Copy results** copies
+the outcomes as text.
+
+The same rules apply as when you enable one repository. For example, enabling as Provider needs the
+Provider persona (see [If enabling fails](/zekt-docs/provider/enable-repository/#if-enabling-fails)).
+
+When you disable a repository that the App can no longer see, the result says its Zekt webhook was
+**not removed** when it couldn't be removed. For a consumer repository, the result says whether its
+completion webhook was removed, not removed, or kept for the repository's other role.
+
+### Validate
+
+**Validate** checks each selected repository and reports what it finds: whether the App can still
+see it, whether Zekt's records match GitHub, and its webhook. It changes nothing.
+
+## Repositories needing attention
+
+**Global options → Repositories needing attention** shows how many repositories have an active role
+in Zekt but can no longer be seen by the Zekt GitHub App. It opens Bulk repository management on
+those repositories.
+
+For each one, its details offer **Grant access on GitHub**, or disabling it.
+
+<Aside type="note">
+	Bulk repository management replaces the former *Orphaned Zekt app instances scan* in Global
+	options.
+</Aside>

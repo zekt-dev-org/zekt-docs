@@ -20,7 +20,8 @@ rule. When a request is filed, you get an in-app message: *New access request fr
 </Steps>
 
 On approval, Zekt creates the subscription (shown in the console as a *connection*), and events start
-flowing. If creating it fails, the request stays pending with a reason.
+flowing. If creating it fails, the request stays pending with a reason. Approval notices and the
+approval history name the person who acted, not the account owner.
 
 Requests for [consumer services](/zekt-docs/consumer/consumer-services/) are badged
 *Consumer service*. Approving one needs the Both persona.
@@ -28,7 +29,9 @@ Requests for [consumer services](/zekt-docs/consumer/consumer-services/) are bad
 ## Revoke access
 
 On an approved subscription, choose **Revoke Access**. You'll see *Consumer access revoked. Event
-delivery stopped.*, and the consumer is notified (*@… ended your subscription…*).
+delivery stopped.*, and the consumer is notified (*@… ended your subscription…*). Only an account
+**Owner** can revoke access: other members of the account are refused. See
+[Roles](/zekt-docs/operate/members/#roles).
 
 - Events that were queued but not yet sent aren't sent. Events GitHub already accepted still run.
 - A running orchestration fails at its next step that needs this subscription. Steps not yet

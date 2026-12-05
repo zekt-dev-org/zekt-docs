@@ -9,8 +9,8 @@ The **Event Simulator** (**Consumer → Event Simulator**) sends a real `reposit
 your enabled consumer repositories. Use it to check that your workflow **triggers** on an event type.
 
 <Aside type="caution" title="It's a real event">
-	The simulator sends the event with *your* GitHub authorization and starts real workflow runs, which
-	use your GitHub Actions minutes.
+	The simulator starts real workflow runs, which use your GitHub Actions minutes. The dispatch comes
+	from the Zekt GitHub App, so GitHub shows the Zekt App, not you, as the sender of the run.
 </Aside>
 
 ## Send a test event

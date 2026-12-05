@@ -55,8 +55,23 @@ Submitting needs a provider repository, and a plain consumer repository is refus
 
 </Steps>
 
-The Chainlink section has three tabs: **Overview**, **Repos**, and **Topology**, a graph of your
-chains that marks whether each hop changed the payload.
+The Chainlink section has the tabs **Overview**, **Repos**, **Topology** (a graph of your chains),
+**Runs** and **Payloads**. See [Follow your chains](#follow-your-chains).
+
+### From an agent or the Zekt Console
+
+Three [MCP tools](/zekt-docs/operate/vscode-and-mcp/#what-you-can-do-through-mcp) do what the
+Chainlink page does. They need a token with the `manage` scope:
+
+| MCP tool | Zekt Console | Does |
+| --- | --- | --- |
+| `enable_chainlink` | `chainlink-enable` | Makes one of your repositories both a provider and a consumer, starting from either of its roles, and creates the missing role. |
+| `disable_chainlink` | `chainlink-disable` | Ends Chainlink and keeps the role you name. |
+| `set_chainlink_max_hops` | `chainlink-hops` | Sets the repository's [hop limit](#hop-limit), from 2 to 10. |
+
+The same rules apply as on the dashboard: turning Chainlink on needs the Both persona and the
+Chainlink add-on, and the account owner must administer the repository on GitHub. Keeping only the
+consumer role is refused while the provider side's services have active subscribers.
 
 ## How a chain works
 
@@ -254,10 +269,40 @@ on deliveries.
 	later relays.
 </Aside>
 
+A run stopped by the hop limit shows the stop on that run in [Chainlink → Runs](#runs), which also
+lists recent hop-limit stops.
+
+## Follow your chains
+
+### Runs
+
+**Chainlink → Runs** lists every run through your Chainlink repositories with its outcome: failed,
+stalled, running, stopped by the hop limit, blocked or completed. It also lists recent hop-limit
+stops. It replaces the Event Chain view that used to be under **Topology**.
+
+Open a run to see its legs in hop order. For each relay, it shows which payload fields the relay
+added, removed or changed the type of. Field values are never shown. With
+[Analytics](/zekt-docs/add-ons/analytics/), each leg also shows its times.
+
+### Payloads
+
+**Chainlink → Payloads** shows, for each Chainlink repository, direction and event type, the payload
+shapes seen in the chosen period. It shows how each shape differs from the usual one, and flags an
+event type whose latest shape isn't the usual one.
+
+### In Orchestrations
+
+A [nested orchestration](/zekt-docs/orchestration/overview/#nested-orchestrations) started by one of
+your own Chainlink repositories carries a **Chainlink** badge in **Management → Orchestrations**. It
+opens **Chainlink → Overview** with that repository as the chain's origin, a banner naming the
+orchestration it came from, and a **Back to orchestration** button.
+
 ## Disable Chainlink
 
 When you disable Chainlink on a repository, you choose which role to keep. Keeping only the consumer
 role is refused while the repository's services still have active subscribers.
+
+Disabling a Chainlink repository on either side ends the Chainlink for both sides.
 
 ## Cost
 

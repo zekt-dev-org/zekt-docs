@@ -36,7 +36,7 @@ whitelisted workflow becomes a **service** once you give it a service descriptio
 
 | Field | What it's for |
 | --- | --- |
-| **Zekt Alias → Provider Display Name** | Optional. Shown in the Directory instead of the repository name. The service itself is shown under the workflow's name. |
+| **Zekt Alias → Provider Display Name** | Optional. Shown in the Directory instead of the repository name. The service itself is shown under the workflow's name. See [Choosing a publisher name](/zekt-docs/provider/publish-to-directory/#choosing-a-publisher-name). |
 | **Dispatch Event Type** | The `event-type` your [Zekt Action](/zekt-docs/provider/zekt-action/) sends, and that consumers listen for. Letters, numbers and hyphens, up to 50 characters. |
 | **Orchestration Identifier** | The slug used in [orchestration](/zekt-docs/orchestration/overview/) plans. Lowercase kebab-case, 2–64 characters. It can't be changed once set. |
 | **Supports Orchestration** | Declares that the service is meant to be orchestrated. It's a declaration, not a gate: an undeclared service can still be orchestrated, and the requester gets a warning. |
@@ -65,8 +65,30 @@ Use it to hand work from one workflow to another in the same repository, with de
 - Self-trigger deliveries are badged **Self**.
 - It isn't a normal subscription: you can't unsubscribe or revoke it. Turn the toggle off instead.
 
+## Request Workflows
+
+The **Workflows** tab also lists **Request Workflows**: the workflows in your repositories that were
+selected to call a [consumer service](/zekt-docs/consumer/consumer-services/), and those that actually
+submitted, with each one's status and its last submission.
+
+- A workflow's badge shows whether it's **approved**, **pending**, or submitting without having been
+  selected.
+- The filter in the upper right corner has **Approved** and **Undeclared**, each with its count.
+  Pressing one shows only those workflows; pressing it again shows all.
+- An orchestration step that calls a consumer service is refused when the workflow that submitted the
+  orchestration isn't one the subscription approved. To call the service from another workflow,
+  request the service for that workflow. See
+  [Orchestrate several services](/zekt-docs/orchestration/overview/#before-you-start).
+
+The same list is available to agents as the MCP tool `list_requesting_workflows`, and in the
+[Zekt Console](/zekt-docs/operate/vscode-and-mcp/#the-zekt-console) as `requesting-workflows`.
+
+The tab's list of consumer workflows is called **Consumer Workflows** (it used to be *Consumer
+Requestor*).
+
 ## Removing things
 
-- You can't unwhitelist a workflow that has subscribers (*Cannot Unwhitelist Workflow*). Revoke
-  their access first.
+- You can't unwhitelist a workflow whose service has an active or paused subscription. The
+  dashboard, and the MCP tool `whitelist_workflow`, refuse it with **409** (*Cannot Unwhitelist
+  Workflow* on the dashboard). End or remove the subscriptions first.
 - You can't delete a provider service that still has active subscribers. Revoke them first.

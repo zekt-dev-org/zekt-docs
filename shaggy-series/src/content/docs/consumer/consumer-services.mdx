@@ -31,7 +31,7 @@ and can return outputs to the caller.
 | --- | --- |
 | **Consumer Repository** * | The repository that receives the requests. Only active consumer repositories are listed. |
 | **Service Name** * | Up to 100 characters. |
-| **Publisher Name** | Up to 50 characters. |
+| **Publisher Name** | Up to 50 characters. The form suggests the names already used under the repository's GitHub owner: see [Choosing a publisher name](/zekt-docs/provider/publish-to-directory/#choosing-a-publisher-name). |
 | **Description** | What the service does, for people browsing the Directory. |
 | **Event Direction** * | *Subscribers fire events to me*. |
 | **Dispatch Event Type** | The event type your workflow listens for. |
@@ -207,6 +207,9 @@ jobs:
 - Only the run Zekt dispatched can report outputs. If it calls the action several times, the last
   call wins.
 - Return scalar values (strings, numbers, booleans): the Zekt Action exposes outputs as strings.
+- The orchestration's status returns the outputs exactly as your run reported them, also when they
+  are a JSON array or a single value instead of an object. Such outputs don't break the status of the
+  orchestration's other steps.
 - The step's result follows the GitHub run's conclusion. A run that reports outputs and then fails
   still fails the step.
 - Report outputs in plaintext, without `shield: true`. Shield doesn't cover step outputs, and a

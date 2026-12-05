@@ -14,7 +14,7 @@ legal terms, see the [Privacy Policy](https://www.zekt.dev/privacy-policy.html) 
 | Where | How you authenticate |
 | --- | --- |
 | The console at www.zekt.dev | GitHub sign-in. See [GitHub access](/zekt-docs/security/github-access/). |
-| MCP | [Zekt API tokens](/zekt-docs/operate/vscode-and-mcp/#api-tokens) (`zekt_…`, as a Bearer token), with an optional expiry, revocable at any time. |
+| MCP | [Zekt API tokens](/zekt-docs/operate/vscode-and-mcp/#api-tokens) (`zekt_…`, as a Bearer token). Every token expires, after 1 to 365 days, and can be revoked at any time. |
 | The Zekt Action in your workflows | GitHub Actions OIDC (`id-token: write`), with no secret. Zekt checks the token against the repository's numeric GitHub ID. The action's source is public, so you can review it: [zekt-dev-org/zekt-action](https://github.com/zekt-dev-org/zekt-action). |
 
 Data is encrypted in transit (TLS).
@@ -26,10 +26,12 @@ Data is encrypted in transit (TLS).
 - Consumers receive a reduced copy of each event. The provider repository's name, owner, URL,
   account ID and actor are removed first. See the [event payload reference](/zekt-docs/reference/event-payload/).
 - **Delivery records** keep the delivered payload (after any Shield or Redaction Guard
-  processing). They have no fixed expiry, and are deleted when the provider's account is deleted.
+  processing). Event delivery history is kept for **90 days**; older deliveries are deleted. The
+  [Privacy Policy](https://www.zekt.dev/privacy-policy.html)'s data retention section says so too.
 
 | Data | Kept for |
 | --- | --- |
+| Event delivery history (delivery records) | 90 days |
 | A payload sent with the Zekt Action, until it's matched to its run | Up to 24 hours |
 | A queued send, until it's sent | Up to 24 hours |
 | Send records (metadata only, no payload) | 90 days |
@@ -66,7 +68,7 @@ Zekt's event pipeline logs payload size, never payload content.
 | Who | Sees |
 | --- | --- |
 | **A provider**, about its consumers | Their GitHub login and account ID, the target repository, subscription settings and dates, and for each delivery the consumer run's ID, status, conclusion, duration and any error. The assembled link to the run is shown only to the target repository's owner. |
-| **A consumer**, about a provider | The Directory card (name, description, tags, owner, repository name, event type, trust badge), each delivered payload, and, in Analytics event detail, the provider's login, account ID and repository. The dispatched payload itself leaves the provider's repository out. |
+| **A consumer**, about a provider | The Directory card (name, description, tags, owner, repository name, event type, trust badge), each delivered payload. In [Time Travel](/zekt-docs/add-ons/analytics/#what-the-source-shows), an event another account sent shows the provider's public service name instead of its repository, and the payload as it was delivered, not the original event. The dispatched payload itself leaves the provider's repository out. |
 | **Anyone**, on the public Registry | Public services. Without a publisher name, the GitHub owner and the repository's full name are shown. With one, the publisher name is shown instead. |
 | **An orchestration requester** | Each service's owner/slug, display name, status, timing, errors and outputs. Not the service's run links or logs. |
 | **A service owner**, in an orchestration | The requesting repository, and the run links of its own steps. |
@@ -102,7 +104,6 @@ See [Delete your account](/zekt-docs/operate/account/#delete-your-account). Logs
 and backups keep data for up to 7 days.
 
 <Aside type="tip" title="Keep payloads lean">
-	Delivery records keep payloads until the provider's account is deleted. Send only what consumers
-	need, and use [Shield](/zekt-docs/add-ons/shield/) or
+	Delivery records keep the delivered payload for 90 days. Send only what consumers need, and use [Shield](/zekt-docs/add-ons/shield/) or
 	[Redaction Guard](/zekt-docs/add-ons/shield/#redaction-guard) for anything sensitive.
 </Aside>

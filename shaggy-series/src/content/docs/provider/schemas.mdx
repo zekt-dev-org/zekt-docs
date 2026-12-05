@@ -13,8 +13,12 @@ are never delivered. Public schemas also appear in the [Zekt Registry](https://w
 
 - **Provider → Schema Handling** lists all your provider and consumer services, with their event type,
   schema and enforcement status. Filter by type, schema or enforcement. Click a service name to open
-  its editor. **Open Zekt Registry** opens the public Registry.
+  its editor. **Open Zekt Registry** opens the public Registry. A consumer service with both an
+  Input and an Output schema links to its Zekt Registry entry and shows both versions.
 - Each service's editor (**Provider → Service Descriptions**) has a **Schema Registry** card.
+
+Publishing, deleting or deprecating a schema version needs the **Owner**
+[role](/zekt-docs/operate/members/#roles) on the account. Other members are refused.
 
 ## Publish a version
 
@@ -113,7 +117,8 @@ and affected subscribers get a notice.
 ## Deprecation
 
 Deprecating a version (with a successor and a sunset date at least 30 days ahead) is handled by the
-platform. There's no console control for it yet.
+platform. There's no console control for it yet. Through [MCP](/zekt-docs/operate/vscode-and-mcp/#what-you-can-do-through-mcp),
+you can validate, publish, deprecate and delete schema versions.
 
 ## For subscribers
 

@@ -13,7 +13,9 @@ Zekt Shield is an add-on with three parts:
 - **Doctrine**: allow-lists that a Shepherd account sets for its Disciples.
 
 Find it under sidebar → **Shield**, with the tabs Provider Shield, Consumer Keys, Redaction Guard and
-Doctrine. Shield is shown to accounts that pay their own bill, not to Disciple accounts.
+Doctrine. Shield is shown to accounts that pay their own bill, not to Disciple accounts. Its monthly
+cost estimate is shown only to members with the **Billing** or **Owner**
+[role](/zekt-docs/operate/members/#roles).
 
 ## End-to-end encryption
 
@@ -199,7 +201,10 @@ what its Disciples can connect to:
 
 Doctrine is off by default, and an empty rule list allows everything. It's checked when a Disciple
 requests or approves access. Refusals are recorded and kept for 90 days. Doctrine has no separate
-fee.
+fee. Changing Doctrine needs the **Owner** role on the Shepherd account.
+
+In **Doctrine → Add consumer**, when more than 10 Zekt accounts match a search, the list shows the
+first 10 and asks you to refine your search.
 
 ## Cost
 

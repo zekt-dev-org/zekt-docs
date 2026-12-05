@@ -120,6 +120,10 @@ Each step:
 **Sequential:** each step waits for the previous one, unless it sets `depends_on`. **Parallel:**
 every step whose dependencies are met starts at once. Plans with a dependency cycle are refused.
 
+When two steps, of this orchestration or of two orchestrations, go to the **same repository** at the
+same time, Zekt sends them one after the other, each once the previous step's run has started. So
+parallel steps that share a repository start a few seconds apart.
+
 ### Passing outputs between steps
 
 Write `$zekt{{ steps.<step_id>.outputs.<field> }}` in a step's `input`.
@@ -389,7 +393,9 @@ Any refusal when you submit refuses the whole orchestration:
   your subscription to that owner and slug.
 - *Workflow '&lt;path&gt;' is not approved to call service '&lt;owner&gt;/&lt;slug&gt;'.* Your
   subscription to that consumer service doesn't name the submitting workflow. Request the service
-  for that workflow. See [Before you start](#before-you-start).
+  for that workflow. See [Before you start](#before-you-start). The answer is HTTP `403`.
+- HTTP `503`: Zekt couldn't check the submitting workflow at that moment. Nothing was started, and
+  submitting again is safe.
 - *Repository '&lt;owner&gt;/&lt;repo&gt;' is not enabled for Zekt. Enable it in the Zekt portal
   first.* The submitting repository isn't an enabled provider repository. From a consumer service's
   workflow, enable [Chainlink](#when-the-service-is-a-consumer-service) on its repository.
@@ -443,7 +449,16 @@ Go to **Management → Orchestrations**:
 
 As the requester, you see each service as owner/slug, with its status, timing, errors and outputs.
 Run links for service steps are visible only to the service owner. The service owner sees the
-requesting repository and the run links of its own steps.
+requesting repository and the run links of its own steps. An orchestration's detail names the
+workflow that submitted it.
+
+A nested orchestration started by one of your own [Chainlink](/zekt-docs/add-ons/chainlink/)
+repositories carries a **Chainlink** badge, which opens **Chainlink → Overview** with that repository
+as the chain's origin. See [In Orchestrations](/zekt-docs/add-ons/chainlink/#in-orchestrations).
+
+Agents can read the same views through
+[MCP](/zekt-docs/operate/vscode-and-mcp/#what-you-can-do-through-mcp), and list, read and cancel
+the orchestrations your account submitted.
 
 Steps with [conditions](#step-conditions):
 
