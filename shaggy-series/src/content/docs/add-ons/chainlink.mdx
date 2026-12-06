@@ -247,7 +247,9 @@ on deliveries.
   maxHops of at least *k* + 1.
 - When a relay is past its hop limit, the downstream send isn't made. It shows as *Not sent*, with the
   hop limit as the reason, in the [dispatch queue](/zekt-docs/operate/deliveries/#dispatch-queue).
-- The hop limit doesn't apply to consumer services a relay fires into.
+- When a relay's run fires a consumer service, that delivery is a hop too. It counts against the
+  relay's own maxHops, the same as the relay's forward sends. A consumer service fired from a run that
+  no Zekt delivery started is hop 0.
 
 <Aside type="caution" title="The default is 2">
 	With the default maxHops of 2, only the **first** relay in a chain can forward. Raise maxHops on
