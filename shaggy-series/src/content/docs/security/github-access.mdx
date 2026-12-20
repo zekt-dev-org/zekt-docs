@@ -46,11 +46,10 @@ for these permissions:
 
 | Permission | Access | What Zekt uses it for |
 | --- | --- | --- |
-| Repository: **Contents** | Read & write | Read: listing the workflow files in `.github/workflows`. Write: GitHub requires it to send `repository_dispatch` to a consumer repository. |
+| Repository: **Contents** | Read & write | Read: listing the workflow files in `.github/workflows`, and reading a service's workflow file for **Start through Zekt Gate**. Write: GitHub requires it to send `repository_dispatch` to a consumer repository. |
 | Repository: **Webhooks** | Read & write | Creating, rotating and removing the webhook Zekt adds to enabled repositories. |
 | Repository: **Checks** | Read | Reading why a run failed. |
-| Repository: **Actions** | Read & write | Read: workflow lists and workflow runs. Write: used only to start Zekt's own demo workflows; Zekt doesn't use write access on your repositories. |
-| Repository: **Administration** | Read & write | Zekt doesn't currently use this permission. |
+| Repository: **Actions** | Read & write | Read: workflow lists and workflow runs. Write: starting Zekt's own demo workflows and, when a provider service has **Start through Zekt Gate** switched on, starting that service's workflow in the provider's repository. |
 | Repository: **Metadata** | Read | Required by GitHub for every App. |
 | Organization: **Members** | Read | Noticing when someone is removed from an organization (see [Members](/zekt-docs/operate/members/#when-someone-leaves-a-github-organization)). |
 
